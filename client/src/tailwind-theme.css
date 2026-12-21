@@ -1,0 +1,283 @@
+:root {
+  --button-outline: rgba(0,0,0, .10);
+  --badge-outline: rgba(0,0,0, .05);
+
+  /* Automatic computation of border around primary / danger buttons */
+  --opaque-button-border-intensity: -8; /* In terms of percentages */
+
+  /* Backgrounds applied on top of other backgrounds when hovered/active */
+  --elevate-1: rgba(0,0,0, .03);
+  --elevate-2: rgba(0,0,0, .08);
+
+  --background: hsl(38 42% 94%);
+  --foreground: hsl(22 25% 14%);
+  --card: hsl(40 44% 97%);
+  --card-foreground: hsl(22 25% 14%);
+  --card-border: hsl(32 20% 82%);
+  --popover: hsl(40 44% 97%);
+  --popover-foreground: hsl(22 25% 14%);
+  --popover-border: hsl(32 20% 80%);
+  --primary: hsl(14 52% 36%);
+  --primary-foreground: hsl(38 50% 96%);
+  --secondary: hsl(35 30% 88%);
+  --secondary-foreground: hsl(22 25% 14%);
+  --muted: hsl(36 26% 89%);
+  --muted-foreground: hsl(25 13% 38%);
+  --accent: hsl(39 52% 86%);
+  --accent-foreground: hsl(22 25% 14%);
+  --info: hsl(205 45% 38%);
+  --info-foreground: hsl(205 60% 97%);
+  --destructive: hsl(4 58% 46%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --success: hsl(140 30% 34%);
+  --success-foreground: hsl(120 40% 97%);
+  --warning: hsl(34 74% 42%);
+  --warning-foreground: hsl(40 80% 96%);
+  --border: hsl(32 20% 80%);
+  --input: hsl(32 20% 74%);
+  --ring: hsl(14 52% 36%);
+  --chart-1: hsl(14 52% 42%);
+  --chart-2: hsl(39 58% 52%);
+  --chart-3: hsl(140 28% 38%);
+  --chart-4: hsl(205 40% 42%);
+  --chart-5: hsl(28 22% 30%);
+  --sidebar: hsl(24 25% 13%);
+  --sidebar-foreground: hsl(38 36% 90%);
+  --sidebar-primary: hsl(39 58% 58%);
+  --sidebar-primary-foreground: hsl(24 25% 13%);
+  --sidebar-accent: hsl(24 20% 21%);
+  --sidebar-accent-foreground: hsl(38 45% 94%);
+  --sidebar-border: hsl(24 18% 24%);
+  --sidebar-ring: hsl(39 58% 58%);
+
+  --gallery: hsl(24 25% 13%);
+  --gallery-foreground: hsl(38 42% 92%);
+  --parchment: hsl(38 42% 94%);
+  --wheat: hsl(39 58% 58%);
+  --wheat-deep: hsl(35 54% 44%);
+  --terracotta: hsl(14 52% 36%);
+  --status-pending: hsl(34 72% 42%);
+  --status-paid: hsl(205 45% 38%);
+  --status-shipped: hsl(14 52% 40%);
+  --status-delivered: hsl(140 30% 34%);
+  --status-cancelled: hsl(4 58% 46%);
+
+  /* Computed borders using hsl relative color syntax */
+  --primary-border: hsl(from hsl(14 52% 36%) h s calc(l + var(--opaque-button-border-intensity)));
+  --secondary-border: hsl(from hsl(35 30% 88%) h s calc(l + var(--opaque-button-border-intensity)));
+  --destructive-border: hsl(from hsl(4 58% 46%) h s calc(l + var(--opaque-button-border-intensity)));
+  --accent-border: hsl(from hsl(39 52% 86%) h s calc(l + var(--opaque-button-border-intensity)));
+  --muted-border: hsl(from hsl(36 26% 89%) h s calc(l + var(--opaque-button-border-intensity)));
+  --font-sans:
+    'DM Sans', 'Noto Sans SC', 'LarkHackSafariFont', 'LarkEmojiFont',
+    '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Microsoft Yahei',
+    'Helvetica Neue', Arial, sans-serif;
+  --font-serif:
+    'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Menlo, monospace;
+  --radius: 0.625rem;
+  --shadow-x: 0px;
+  --shadow-y: 4px;
+  --shadow-blur: 16px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.06;
+  --shadow-color: hsl(24 30% 16%);
+  --shadow-2xs: 0px 1px 4px 0px hsl(24 30% 16% / 0.04);
+  --shadow-xs: 0px 2px 6px 0px hsl(24 30% 16% / 0.05);
+  --shadow-sm:
+    0px 4px 14px -2px hsl(24 30% 16% / 0.08), 0px 1px 2px -1px hsl(24 30% 16% / 0.05);
+  --shadow:
+    0px 6px 18px -4px hsl(24 30% 16% / 0.10), 0px 1px 2px -1px hsl(24 30% 16% / 0.05);
+  --shadow-md:
+    0px 10px 28px -8px hsl(24 30% 16% / 0.14), 0px 2px 4px -1px hsl(24 30% 16% / 0.06);
+  --shadow-lg:
+    0px 16px 42px -12px hsl(24 30% 16% / 0.18), 0px 4px 8px -2px hsl(24 30% 16% / 0.06);
+  --shadow-xl:
+    0px 24px 56px -16px hsl(24 30% 16% / 0.22), 0px 6px 12px -3px hsl(24 30% 16% / 0.07);
+  --shadow-2xl: 0px 32px 72px -20px hsl(24 30% 16% / 0.28);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-gallery: var(--gallery);
+  --color-gallery-foreground: var(--gallery-foreground);
+  --color-parchment: var(--parchment);
+  --color-wheat: var(--wheat);
+  --color-wheat-deep: var(--wheat-deep);
+  --color-terracotta: var(--terracotta);
+  --color-status-pending: var(--status-pending);
+  --color-status-paid: var(--status-paid);
+  --color-status-shipped: var(--status-shipped);
+  --color-status-delivered: var(--status-delivered);
+  --color-status-cancelled: var(--status-cancelled);
+  --color-card-border: var(--card-border);
+  --color-popover-border: var(--popover-border);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+}
+
+/**
+ * Using the elevate system.
+ * Automatic contrast adjustment.
+ *
+ * <element className="hover-elevate" />
+ * <element className="active-elevate-2" />
+ *
+ * // Using the tailwind utility when a data attribute is "on"
+ * <element className="toggle-elevate data-[state=on]:toggle-elevated" />
+ * // Or manually controlling the toggle state
+ * <element className="toggle-elevate toggle-elevated" />
+ *
+ * Elevation systems have to handle many states.
+ * - not-hovered, vs. hovered vs. active  (three mutually exclusive states)
+ * - toggled or not
+ * - focused or not (this is not handled with these utilities)
+ *
+ * Even without handling focused or not, this is six possible combinations that
+ * need to be distinguished from eachother visually.
+ */
+@layer utilities {
+  /* Hide ugly search cancel button in Chrome until we can style it properly */
+  input[type="search"]::-webkit-search-cancel-button {
+    @apply hidden;
+  }
+
+  /* Placeholder styling for contentEditable div */
+  [contenteditable][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+
+  /* .no-default-hover-elevate/no-default-active-elevate is an escape hatch so consumers of
+   * buttons/badges can remove the automatic brightness adjustment on interactions
+   * and program their own. */
+  .no-default-hover-elevate {}
+  .no-default-active-elevate {}
+
+
+  /**
+   * Toggleable backgrounds go behind the content. Hoverable/active goes on top.
+   * This way they can stack/compound. Both will overlap the parent's borders!
+   * So borders will be automatically adjusted both on toggle, and hover/active,
+   * and they will be compounded.
+   */
+  .toggle-elevate::before,
+  .toggle-elevate-2::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    /*border-radius: inherit;   match rounded corners */
+    border-radius: inherit;
+    z-index: -1;
+    /* sits behind content but above backdrop */
+  }
+
+  .toggle-elevate.toggle-elevated::before {
+    background-color: var(--elevate-2);
+  }
+
+  /* If there's a 1px border, adjust the inset so that it covers that parent's border */
+  .border.toggle-elevate::before {
+    inset: -1px;
+  }
+
+  /* Does not work on elements with overflow:hidden!
+   * Wrap in :where() to zero out specificity so Tailwind position utilities (absolute/fixed/sticky) can override */
+  :where(.hover-elevate:not(.no-default-hover-elevate)),
+  :where(.active-elevate:not(.no-default-active-elevate)),
+  :where(.hover-elevate-2:not(.no-default-hover-elevate)),
+  :where(.active-elevate-2:not(.no-default-active-elevate)) {
+    position: relative;
+    z-index: 0;
+  }
+
+  .hover-elevate:not(.no-default-hover-elevate)::after,
+  .active-elevate:not(.no-default-active-elevate)::after,
+  .hover-elevate-2:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:not(.no-default-active-elevate)::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    /*border-radius: inherit;   match rounded corners */
+    border-radius: inherit;
+    z-index: 999;
+    /* sits in front of content */
+  }
+
+  .hover-elevate:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-1);
+  }
+
+  .hover-elevate-2:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-2);
+  }
+
+  /* If there's a 1px border, adjust the inset so that it covers that parent's border */
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
+    inset: -1px;
+  }
+}
