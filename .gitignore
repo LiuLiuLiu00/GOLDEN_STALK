@@ -72,3 +72,5 @@ pnpm-lock.yaml
 
 # Local database exports contain credentials and customer data
 /golden-stalk-backup-*/
+.vercel
+.env*
