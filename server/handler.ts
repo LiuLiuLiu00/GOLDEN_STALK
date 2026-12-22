@@ -28,7 +28,7 @@ async function createServer(): Promise<Express> {
     { abortOnError: false },
   );
   await configureApp(app, { disableSwagger: true });
-  app.setBaseViewsDir(join(process.cwd(), 'dist/client'));
+  app.setBaseViewsDir(join(process.cwd(), 'views'));
   app.setViewEngine('html');
   app.engine('html', hbsExpressEngine);
   await app.init();
@@ -46,5 +46,9 @@ export default async function handler(
     });
   }
   const server = await serverPromise;
+  // 让平台 ViewContextMiddleware 按根路径（basename = "/"）渲染，而不是默认的 /app/
+  if (!req.headers['x-miaoda-custom-host']) {
+    req.headers['x-miaoda-custom-host'] = '1';
+  }
   server(req as never, res as never);
 }
