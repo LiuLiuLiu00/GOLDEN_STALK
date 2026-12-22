@@ -27,7 +27,8 @@
     "precommit": "node scripts/hooks/run-precommit.js",
     "prepare": "chmod +x .githooks/pre-commit 2>/dev/null; git config core.hooksPath .githooks 2>/dev/null || true",
     "postinstall": "npx -y @lark-apaas/fullstack-cli@latest action-plugin init",
-    "dev:local": "node ./scripts/dev-local.js"
+    "dev:local": "node ./scripts/dev-local.js",
+    "publish-agent": "node publisher-agent/server.cjs"
   },
   "dependencies": {
     "@lark-apaas/fullstack-nestjs-core": "^1.1.86",

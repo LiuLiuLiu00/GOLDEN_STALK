@@ -5,6 +5,7 @@ node_modules/
 # Production builds
 /dist/
 /build/
+/views/
 
 # Environment files
 .env.local

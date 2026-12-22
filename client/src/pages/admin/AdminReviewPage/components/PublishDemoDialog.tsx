@@ -11,7 +11,14 @@ import {
 } from '@/components/ui/dialog';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { cn } from '@/lib/utils';
+import { resolveImageUrl } from '@/lib/local-images';
 import type { AgentDraft } from '@/lib/agent-demo-store';
+import {
+  getPublisherAgentStatus,
+  pingPublisherAgent,
+  PUBLISHER_AGENT_HINT,
+  startPublisherAgentJob,
+} from '@/lib/publisher-agent';
 import ConfettiBurst from './ConfettiBurst';
 import {
   getPublishDemoStatus,
@@ -75,8 +82,29 @@ const PublishDemoDialog: React.FC<PublishDemoDialogProps> = ({
     setStartError('');
     setLastPhase('launching');
 
-    const payload = draft
+    if (!draft) {
+      return;
+    }
+
+    // 部署在 Vercel 等线上环境时，通过用户电脑上的本机发布助手驱动 Chrome；本地开发环境直接用本地后端
+    const useAgent =
+      typeof window !== 'undefined' &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1';
+
+    const payload = useAgent
       ? {
+          draftId: draft.id,
+          title: draft.title,
+          body: draft.body,
+          tags: draft.tags,
+          images: draft.images.map((image) =>
+            new URL(resolveImageUrl(image), window.location.origin).href,
+          ),
+          platform: draft.platform,
+          autoPublish: true,
+        }
+      : {
           draftId: draft.id,
           title: draft.title,
           body: draft.body,
@@ -84,22 +112,30 @@ const PublishDemoDialog: React.FC<PublishDemoDialogProps> = ({
           images: draft.images,
           platform: draft.platform,
           autoPublish: true,
-        }
-      : null;
-    if (!payload) {
-      return;
-    }
+        };
 
-    startPublishDemo(token, payload)
-      .then((initial) => {
+    const start = async (): Promise<void> => {
+      try {
+        let initial: PublishDemoStatus;
+        if (useAgent) {
+          const alive = await pingPublisherAgent();
+          if (!alive) {
+            throw new Error(PUBLISHER_AGENT_HINT);
+          }
+          initial = await startPublisherAgentJob(payload);
+        } else {
+          initial = await startPublishDemo(token, payload);
+        }
         if (!cancelled) setStatus(initial);
-      })
-      .catch((error: unknown) => {
+      } catch (error: unknown) {
         if (!cancelled) setStartError(getApiErrorMessage(error));
-      });
+      }
+    };
+    void start();
 
     const timer = setInterval(() => {
-      getPublishDemoStatus(token)
+      const request = useAgent ? getPublisherAgentStatus() : getPublishDemoStatus(token);
+      request
         .then((next) => {
           if (!cancelled) setStatus(next);
         })

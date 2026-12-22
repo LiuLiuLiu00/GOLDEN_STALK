@@ -1,0 +1,458 @@
+#!/usr/bin/env node
+'use strict';
+
+const http = require('http');
+const fs = require('fs');
+const fsp = fs.promises;
+const path = require('path');
+const os = require('os');
+const { chromium } = require('playwright-core');
+
+const PORT = Number(process.env.GS_AGENT_PORT || 17890);
+const HOST = '127.0.0.1';
+const PUBLISH_URL = 'https://creator.xiaohongshu.com/publish/publish';
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+const PROFILE_DIR = process.env.GS_PROFILE_DIR || path.join(PROJECT_ROOT, 'logs', 'xhs-demo-profile');
+
+function detectChrome() {
+  const candidates = [
+    process.env.GS_CHROME_PATH,
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+  ].filter(Boolean);
+  return candidates.find((item) => fs.existsSync(item)) || '';
+}
+
+const chromePath = detectChrome();
+
+const ALLOWED_ORIGIN_RES = [
+  /^https:\/\/golden-stalk[a-z0-9-]*\.vercel\.app$/i,
+  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i,
+];
+const extraOrigins = String(process.env.GS_ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((item) => item.trim())
+  .filter(Boolean);
+
+function isAllowedOrigin(origin) {
+  if (extraOrigins.includes(origin)) {
+    return true;
+  }
+  return ALLOWED_ORIGIN_RES.some((re) => re.test(origin));
+}
+
+const nowTime = () =>
+  new Date().toLocaleTimeString('zh-CN', {
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+
+let context = null;
+let page = null;
+let running = false;
+let closingByService = false;
+let job = { active: false, phase: 'idle', message: '', logs: [], updatedAt: Date.now() };
+
+function update(phase, message, extra) {
+  const terminal = phase === 'idle' || phase === 'done' || phase === 'error';
+  const logs = message ? [...job.logs, { time: nowTime(), text: message }] : job.logs;
+  job = {
+    ...job,
+    ...(extra || {}),
+    phase,
+    message,
+    logs,
+    active: !terminal,
+    updatedAt: Date.now(),
+  };
+  if (message) {
+    console.log('[' + phase + '] ' + message);
+  }
+}
+
+async function closeOldContext() {
+  if (!context) {
+    return;
+  }
+  const old = context;
+  context = null;
+  page = null;
+  closingByService = true;
+  try {
+    await old.close();
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+async function downloadImages(images) {
+  const tempDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'gs-publish-'));
+  const files = [];
+  for (let index = 0; index < images.length; index += 1) {
+    const image = String(images[index] || '').trim();
+    if (!image) {
+      continue;
+    }
+    if (/^https?:\/\//i.test(image)) {
+      const res = await fetch(image);
+      if (!res.ok) {
+        throw new Error('图片下载失败（' + res.status + '）：' + image);
+      }
+      let ext = path.extname(new URL(image).pathname) || '.jpg';
+      if (!/^\.[a-z0-9]+$/i.test(ext)) {
+        ext = '.jpg';
+      }
+      const file = path.join(tempDir, 'image-' + (index + 1) + ext);
+      await fsp.writeFile(file, Buffer.from(await res.arrayBuffer()));
+      files.push(file);
+    } else {
+      const clean = image.replace(/^\/+/, '');
+      const candidates = [
+        path.resolve(PROJECT_ROOT, clean),
+        path.resolve(PROJECT_ROOT, 'client', 'public', clean),
+        path.resolve(PROJECT_ROOT, 'client', 'public', 'images', clean.replace(/^images\//, '')),
+      ];
+      const found = candidates.find((item) => fs.existsSync(item));
+      if (!found) {
+        throw new Error('素材文件不存在：' + image);
+      }
+      files.push(found);
+    }
+  }
+  if (!files.length) {
+    throw new Error('缺少图片素材');
+  }
+  return files;
+}
+
+async function isLoginPage(target) {
+  try {
+    if (target.url().includes('/login')) {
+      return true;
+    }
+    const hasPhoneInput = await target.locator('input[placeholder*="手机号"]').count();
+    return hasPhoneInput > 0;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function isPublished(target) {
+  try {
+    const url = target.url();
+    if (url.includes('/login')) {
+      return false;
+    }
+    if (url.includes('success') || url.includes('note-manager')) {
+      return true;
+    }
+    const text = await target.evaluate(() => document.body.innerText || '');
+    return /发布成功|笔记发布成功|发布完成/.test(text);
+  } catch (e) {
+    return false;
+  }
+}
+
+async function clickPublish(target) {
+  const host = target.locator('xhs-publish-btn').first();
+  await host.waitFor({ state: 'attached', timeout: 15000 });
+  const box = await host.boundingBox();
+  if (!box) {
+    throw new Error('未找到发布按钮区域（可能页面结构已变化）');
+  }
+  await target.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.45);
+}
+
+async function execute(payload) {
+  try {
+    if (!chromePath) {
+      throw new Error('未找到 Google Chrome，请先安装 Chrome 或设置环境变量 GS_CHROME_PATH');
+    }
+    const files = await downloadImages(payload.images);
+
+    update('launching', '正在启动 Google Chrome…');
+    context = await chromium.launchPersistentContext(PROFILE_DIR, {
+      executablePath: chromePath,
+      headless: false,
+      viewport: null,
+      slowMo: 120,
+      args: [
+        '--start-maximized',
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--disable-blink-features=AutomationControlled',
+        '--window-size=1440,960',
+      ],
+    });
+    context.on('close', () => {
+      if (!closingByService && running) {
+        running = false;
+        update('error', '浏览器窗口被关闭，发布流程已中断', { error: '浏览器窗口被关闭' });
+      }
+    });
+
+    const pages = context.pages();
+    page = pages[0] || (await context.newPage());
+    const target = page;
+    target.on('dialog', (dialog) => {
+      void dialog.dismiss().catch(() => undefined);
+    });
+
+    update('opening', '打开小红书创作服务平台发布页…');
+    await target.goto(PUBLISH_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await target.waitForTimeout(2500);
+
+    if (await isLoginPage(target)) {
+      const qrSwitch = target.locator('.login-box-container img, .sso-login-wrapper img').first();
+      if (await qrSwitch.count().catch(() => 0)) {
+        await qrSwitch.click({ timeout: 3000 }).catch(() => undefined);
+        await target.waitForTimeout(800);
+      }
+      update(
+        'waiting_login',
+        '需要登录：请在打开的 Chrome 窗口中用小红书 App 扫码（登录框右上角可切换短信登录），登录后流程会自动继续',
+      );
+      const deadline = Date.now() + 5 * 60 * 1000;
+      while (Date.now() < deadline) {
+        await target.waitForTimeout(2000);
+        if (!(await isLoginPage(target))) {
+          break;
+        }
+      }
+      if (await isLoginPage(target)) {
+        throw new Error('等待登录超时（5 分钟），请在窗口中完成登录后重试');
+      }
+      update('opening', '登录成功，进入图文发布页…');
+      await target.goto(PUBLISH_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await target.waitForTimeout(2500);
+    }
+
+    await target.evaluate(
+      "(() => { const tabs = Array.from(document.querySelectorAll('.creator-tab')); const tab = tabs.find((item) => (item.innerText || '').includes('上传图文') && item.getBoundingClientRect().left > 0); if (tab) tab.click(); })()",
+    );
+    await target.waitForTimeout(2000);
+
+    update('uploading', '上传图文素材（' + files.length + ' 张图片）…');
+    const fileInput = target.locator('input[type="file"][accept*="jpg"]').first();
+    await fileInput.waitFor({ state: 'attached', timeout: 30000 });
+    await fileInput.setInputFiles(files);
+    await target.waitForTimeout(5000);
+
+    const knowButton = target.getByText('我知道了', { exact: true }).first();
+    if (
+      (await knowButton.count().catch(() => 0)) > 0 &&
+      (await knowButton.isVisible().catch(() => false))
+    ) {
+      await knowButton.click({ timeout: 3000 }).catch(() => undefined);
+      await target.waitForTimeout(600);
+    }
+
+    const titleInput = target.locator('input[placeholder*="标题"]').first();
+    try {
+      await titleInput.waitFor({ state: 'visible', timeout: 30000 });
+    } catch (e) {
+      throw new Error('未找到标题输入框：可能图片上传未完成或页面结构已变化');
+    }
+
+    update('filling', '填写标题与正文…');
+    const title = Array.from(payload.title.trim()).slice(0, 20).join('');
+    await titleInput.click();
+    await titleInput.fill(title);
+    await target.waitForTimeout(600);
+
+    const editor = target.locator('.tiptap, #post-textarea, .ql-editor, [contenteditable="true"]').first();
+    try {
+      await editor.waitFor({ state: 'visible', timeout: 15000 });
+    } catch (e) {
+      throw new Error('未找到正文输入框：页面结构可能已变化');
+    }
+    await editor.click();
+    await target.keyboard.type(payload.body.trim(), { delay: 8 });
+    await target.waitForTimeout(600);
+
+    for (const rawTag of payload.tags) {
+      const tag = String(rawTag || '').trim();
+      if (!tag) {
+        continue;
+      }
+      const normalized = tag.startsWith('#') ? tag : '#' + tag;
+      await target.keyboard.type(' ' + normalized, { delay: 20 });
+      await target.waitForTimeout(700);
+      await target.keyboard.press('Space');
+      await target.waitForTimeout(400);
+    }
+    await target.keyboard.press('Escape').catch(() => undefined);
+    await target.waitForTimeout(1200);
+
+    await target.waitForTimeout(1200);
+    update('publishing', '图文已填好，自动点击「发布」按钮…');
+    await clickPublish(target);
+    const publishDeadline = Date.now() + 60000;
+    while (Date.now() < publishDeadline) {
+      if (await isPublished(target)) {
+        break;
+      }
+      await target.waitForTimeout(1500);
+    }
+    if (!(await isPublished(target))) {
+      throw new Error('点击发布后未检测到发布成功，请查看 Chrome 窗口中的提示');
+    }
+
+    update('done', '发布成功，图文已发布到小红书 🎉');
+    running = false;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error('发布失败:', message);
+    running = false;
+    update('error', '发布失败：' + message, { error: message });
+  }
+}
+
+async function startJob(payload) {
+  if (running) {
+    const error = new Error('已有发布流程正在进行，请等待完成');
+    error.statusCode = 409;
+    throw error;
+  }
+  if (!payload || payload.platform !== '小红书') {
+    throw new Error('发布助手目前仅支持小红书');
+  }
+  if (!String(payload.title || '').trim() || !String(payload.body || '').trim()) {
+    throw new Error('标题和正文不能为空');
+  }
+  const images = Array.isArray(payload.images) ? payload.images.filter(Boolean) : [];
+  if (!images.length) {
+    throw new Error('缺少图片素材');
+  }
+
+  await closeOldContext();
+  running = true;
+  closingByService = false;
+  job = {
+    active: true,
+    phase: 'launching',
+    message: '',
+    logs: [],
+    draftId: payload.draftId || '',
+    title: payload.title,
+    updatedAt: Date.now(),
+  };
+  update('launching', '正在启动 Google Chrome…');
+
+  const normalized = {
+    draftId: payload.draftId || '',
+    title: String(payload.title),
+    body: String(payload.body),
+    tags: Array.isArray(payload.tags) ? payload.tags : [],
+    images,
+    platform: payload.platform,
+  };
+  void execute(normalized);
+  return job;
+}
+
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > 2 * 1024 * 1024) {
+        reject(new Error('请求体过大'));
+        req.destroy();
+        return;
+      }
+      data += chunk;
+    });
+    req.on('end', () => {
+      try {
+        resolve(data ? JSON.parse(data) : {});
+      } catch (e) {
+        reject(new Error('请求体不是合法 JSON'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function sendJson(res, status, body) {
+  const text = JSON.stringify(body);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(text),
+    'Cache-Control': 'no-store',
+  });
+  res.end(text);
+}
+
+const server = http.createServer(async (req, res) => {
+  const origin = req.headers.origin;
+  if (origin && !isAllowedOrigin(origin)) {
+    sendJson(res, 403, { error: 'origin not allowed' });
+    return;
+  }
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'content-type');
+    res.setHeader('Access-Control-Allow-Private-Network', 'true');
+    res.setHeader('Access-Control-Max-Age', '600');
+  }
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
+  const url = new URL(req.url || '/', 'http://127.0.0.1');
+  if (req.method === 'GET' && url.pathname === '/ping') {
+    sendJson(res, 200, {
+      ok: true,
+      name: 'Golden Stalk Publisher Agent',
+      version: '1.0.0',
+      active: running,
+      phase: job.phase,
+    });
+    return;
+  }
+  if (req.method === 'GET' && url.pathname === '/status') {
+    sendJson(res, 200, job);
+    return;
+  }
+  if (req.method === 'POST' && url.pathname === '/publish') {
+    try {
+      const payload = await readJson(req);
+      const started = await startJob(payload);
+      sendJson(res, 200, started);
+    } catch (error) {
+      const statusCode = error && error.statusCode ? error.statusCode : 400;
+      sendJson(res, statusCode, { error: error instanceof Error ? error.message : String(error) });
+    }
+    return;
+  }
+  sendJson(res, 404, { error: 'not found' });
+});
+
+server.on('error', (error) => {
+  if (error && error.code === 'EADDRINUSE') {
+    console.error('端口 ' + PORT + ' 已被占用（可能发布助手已在运行）。');
+  } else {
+    console.error(error);
+  }
+  process.exit(1);
+});
+
+server.listen(PORT, HOST, () => {
+  console.log('Golden Stalk 本机发布助手已启动: http://' + HOST + ':' + PORT);
+  console.log('Chrome: ' + (chromePath || '未找到（请安装 Google Chrome 或设置 GS_CHROME_PATH）'));
+  console.log('登录资料目录: ' + PROFILE_DIR);
+  console.log('保持此窗口开启；首次发布需要在弹出的 Chrome 中扫码登录小红书。');
+});
