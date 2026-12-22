@@ -70,6 +70,9 @@ export class PublishDemoService {
   }
 
   async start(dto: StartPublishDemoDto): Promise<PublishDemoStatus> {
+    if (process.env.VERCEL) {
+      throw new BadRequestException('发布演示需要本机 Chrome，请在本地环境使用，Vercel 上不可用');
+    }
     if (dto.platform !== '小红书') {
       throw new BadRequestException('发布目前仅支持小红书');
     }

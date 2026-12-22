@@ -8,6 +8,8 @@ node_modules/
 
 # Environment files
 .env.local
+.env.cloud.local
+.vercel/
 
 # Logs
 npm-debug.log*
