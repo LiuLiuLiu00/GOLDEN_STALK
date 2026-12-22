@@ -31,6 +31,7 @@ const chromePath = detectChrome();
 
 const ALLOWED_ORIGIN_RES = [
   /^https:\/\/golden-stalk[a-z0-9-]*\.vercel\.app$/i,
+  /^https:\/\/(www\.)?liuliuliu\.me$/i,
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i,
 ];
 const extraOrigins = String(process.env.GS_ALLOWED_ORIGINS || '')
