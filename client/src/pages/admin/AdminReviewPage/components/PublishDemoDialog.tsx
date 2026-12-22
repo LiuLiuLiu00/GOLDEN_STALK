@@ -119,8 +119,10 @@ const PublishDemoDialog: React.FC<PublishDemoDialogProps> = ({
         let initial: PublishDemoStatus;
         if (useAgent) {
           const alive = await pingPublisherAgent();
-          if (!alive) {
-            throw new Error(PUBLISHER_AGENT_HINT);
+          if (!alive.ok) {
+            throw new Error(
+              PUBLISHER_AGENT_HINT + (alive.error ? '（诊断：' + alive.error + '）' : ''),
+            );
           }
           initial = await startPublisherAgentJob(payload);
         } else {
@@ -128,7 +130,11 @@ const PublishDemoDialog: React.FC<PublishDemoDialogProps> = ({
         }
         if (!cancelled) setStatus(initial);
       } catch (error: unknown) {
-        if (!cancelled) setStartError(getApiErrorMessage(error));
+        if (!cancelled) {
+          const message =
+            error instanceof Error && error.message ? error.message : getApiErrorMessage(error);
+          setStartError(message);
+        }
       }
     };
     void start();

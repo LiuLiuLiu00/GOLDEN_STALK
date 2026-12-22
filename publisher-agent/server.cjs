@@ -394,6 +394,7 @@ function sendJson(res, status, body) {
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin;
   if (origin && !isAllowedOrigin(origin)) {
+    console.log('[请求] 拒绝来源: ' + origin);
     sendJson(res, 403, { error: 'origin not allowed' });
     return;
   }
@@ -430,11 +431,19 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && url.pathname === '/publish') {
     try {
       const payload = await readJson(req);
+      console.log(
+        '[请求] 收到发布任务 draftId=' + String(payload && payload.draftId || '') +
+          ' platform=' + String(payload && payload.platform || '') +
+          ' images=' + (Array.isArray(payload && payload.images) ? payload.images.length : 0) +
+          ' origin=' + String(origin || ''),
+      );
       const started = await startJob(payload);
       sendJson(res, 200, started);
     } catch (error) {
       const statusCode = error && error.statusCode ? error.statusCode : 400;
-      sendJson(res, statusCode, { error: error instanceof Error ? error.message : String(error) });
+      const message = error instanceof Error ? error.message : String(error);
+      console.log('[请求] 发布任务被拒绝：' + message);
+      sendJson(res, statusCode, { error: message });
     }
     return;
   }
