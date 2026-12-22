@@ -7,11 +7,10 @@ import { join } from 'path';
 import type { IncomingMessage, ServerResponse } from 'http';
 import { AppModule } from './app.module';
 
-// 清理云数据库连接串中 postgres.js 不支持的参数（如 Neon 的 channel_binding / schema）
+// 清理云数据库连接串中 postgres.js 不支持的参数（保留 schema：平台 SDK 用它推导数据库角色后缀）
 if (process.env.SUDA_DATABASE_URL) {
   try {
     const url = new URL(process.env.SUDA_DATABASE_URL);
-    url.searchParams.delete('schema');
     url.searchParams.delete('channel_binding');
     process.env.SUDA_DATABASE_URL = url.toString();
   } catch {
