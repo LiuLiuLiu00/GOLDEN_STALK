@@ -151,6 +151,14 @@ body {
   font-family: var(--font-sans);
 }
 
+/* 隐藏平台注入的品牌水印，不影响业务悬浮控件。 */
+[data-custom-element='miaoda-watermark'],
+[data-custom-element='miaoda-watermark-mobile'],
+[data-custom-element='doubao-watermark'],
+[data-custom-element='doubao-watermark-mobile'] {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

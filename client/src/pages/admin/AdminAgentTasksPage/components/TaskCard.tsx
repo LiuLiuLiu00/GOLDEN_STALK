@@ -62,6 +62,11 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onShowLogs }) => {
             <span className="rounded-sm border border-card-border bg-muted/40 px-1.5 py-0.5 text-[11px] leading-4 text-muted-foreground">
               {task.platform}
             </span>
+            {task.platform === '小红书' ? (
+              <span className="rounded-sm border border-card-border bg-muted/40 px-1.5 py-0.5 text-[11px] leading-4 text-muted-foreground">
+                风格：{task.style ?? '默认'}
+              </span>
+            ) : null}
             <span className="tnum text-[11px] text-muted-foreground">{task.createdAt}</span>
           </div>
 

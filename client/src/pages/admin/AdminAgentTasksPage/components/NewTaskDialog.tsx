@@ -22,10 +22,12 @@ interface NewTaskDialogProps {
 }
 
 const PLATFORMS = ['小红书', '抖音图文', '公众号'];
+const XHS_STYLES = ['默认', '种草分享', '干货攻略', '故事叙述', '测评对比'];
 
 const NewTaskDialog: React.FC<NewTaskDialogProps> = ({ open, onOpenChange }) => {
   const [name, setName] = useState('');
   const [platform, setPlatform] = useState(PLATFORMS[0]);
+  const [style, setStyle] = useState(XHS_STYLES[0]);
   const [audience, setAudience] = useState('');
   const [brief, setBrief] = useState('');
 
@@ -42,12 +44,14 @@ const NewTaskDialog: React.FC<NewTaskDialogProps> = ({ open, onOpenChange }) => 
     createTask({
       name,
       platform,
+      style: platform === '小红书' ? style : undefined,
       audience: audience.trim() || '未指定',
       brief,
     });
     toast.success('任务已创建，点击「启动任务」交给智能体团队执行');
     setName('');
     setPlatform(PLATFORMS[0]);
+    setStyle(XHS_STYLES[0]);
     setAudience('');
     setBrief('');
     onOpenChange(false);
@@ -99,6 +103,32 @@ const NewTaskDialog: React.FC<NewTaskDialogProps> = ({ open, onOpenChange }) => 
               ))}
             </div>
           </div>
+
+          {platform === '小红书' ? (
+            <div className="space-y-1.5">
+              <span className="text-[13px] font-medium text-foreground">发布风格</span>
+              <div className="flex flex-wrap gap-2">
+                {XHS_STYLES.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setStyle(item)}
+                    className={cn(
+                      'rounded-md border px-3 py-1.5 text-[12px] transition-colors',
+                      style === item
+                        ? 'border-wheat-deep bg-wheat/20 font-medium text-wheat-deep'
+                        : 'border-card-border bg-card text-muted-foreground hover:bg-muted/50',
+                    )}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                选择「默认」时沿用品牌常规语气，也可指定小红书笔记风格。
+              </p>
+            </div>
+          ) : null}
 
           <div className="space-y-1.5">
             <label htmlFor="agent-task-audience" className="text-[13px] font-medium text-foreground">
