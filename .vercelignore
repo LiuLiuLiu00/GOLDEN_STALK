@@ -1,0 +1,8 @@
+# 不随部署上传的本机数据
+logs/
+golden-stalk-backup-*/
+.agent-memory/
+.cache/
+*.log
+*.pid
+.DS_Store
