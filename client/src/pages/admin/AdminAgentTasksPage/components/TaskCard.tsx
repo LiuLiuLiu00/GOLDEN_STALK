@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
+import { tr } from '@/lib/admin-i18n';
 import {
   getTaskStatusMeta,
   pauseTask,
@@ -60,11 +61,11 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onShowLogs }) => {
               {statusMeta.label}
             </span>
             <span className="rounded-sm border border-card-border bg-muted/40 px-1.5 py-0.5 text-[11px] leading-4 text-muted-foreground">
-              {task.platform}
+              {tr(task.platform)}
             </span>
             {task.platform === '小红书' ? (
               <span className="rounded-sm border border-card-border bg-muted/40 px-1.5 py-0.5 text-[11px] leading-4 text-muted-foreground">
-                风格：{task.style ?? '默认'}
+                {tr('风格：')}{tr(task.style ?? '默认')}
               </span>
             ) : null}
             <span className="tnum text-[11px] text-muted-foreground">{task.createdAt}</span>
@@ -74,10 +75,10 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onShowLogs }) => {
             {task.name}
           </h3>
           <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-            目标人群：{task.audience}
+            {tr('目标人群：')}{task.audience}
           </p>
           <p className="mt-0.5 text-[12px] leading-relaxed text-muted-foreground">
-            需求：{task.brief}
+            {tr('需求：')}{task.brief}
           </p>
         </div>
 
@@ -85,35 +86,35 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onShowLogs }) => {
           {task.status === 'queued' ? (
             <Button size="sm" onClick={() => startTask(task.id)}>
               <Play className="size-3.5" />
-              启动任务
+              {tr('启动任务')}
             </Button>
           ) : null}
 
           {task.status === 'running' ? (
             <Button size="sm" variant="outline" onClick={() => pauseTask(task.id)}>
               <Pause className="size-3.5" />
-              暂停
+              {tr('暂停')}
             </Button>
           ) : null}
 
           {task.status === 'paused' ? (
             <Button size="sm" onClick={() => startTask(task.id)}>
               <Play className="size-3.5" />
-              继续执行
+              {tr('继续执行')}
             </Button>
           ) : null}
 
           {task.status === 'failed' ? (
             <Button size="sm" variant="outline" onClick={() => startTask(task.id)}>
               <RotateCcw className="size-3.5" />
-              重试
+              {tr('重试')}
             </Button>
           ) : null}
 
           {task.status === 'done' && task.draftId ? (
             <Button asChild size="sm" variant="outline">
               <Link to={`/admin/review?draft=${task.draftId}`}>
-                去审核
+                {tr('去审核')}
                 <ArrowRight className="size-3.5" />
               </Link>
             </Button>
@@ -126,14 +127,14 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onShowLogs }) => {
             onClick={() => onShowLogs(task)}
           >
             <ScrollText className="size-3.5" />
-            日志
+            {tr('日志')}
           </Button>
         </div>
       </div>
 
       <div className="mt-4">
         <div className="mb-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
-          <span>执行进度</span>
+          <span>{tr('执行进度')}</span>
           <span className="tnum">{task.progress}%</span>
         </div>
         <Progress value={task.progress} className="h-1.5" />
@@ -158,7 +159,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onShowLogs }) => {
         ))}
         {task.status === 'failed' ? (
           <span className="ml-1 text-[11px] text-rose-600">
-            失败原因见日志，可点击「重试」重新执行
+            {tr('失败原因见日志，可点击「重试」重新执行')}
           </span>
         ) : null}
       </div>

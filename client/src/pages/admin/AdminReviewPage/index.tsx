@@ -27,23 +27,24 @@ import {
 import AdminPageHeader from '../components/AdminPageHeader';
 import DraftPreview from './components/DraftPreview';
 import PublishDemoDialog from './components/PublishDemoDialog';
+import { tr } from '@/lib/admin-i18n';
 
 type ReviewFilter = DraftStatus | 'all';
 
 const FILTERS: Array<{ value: ReviewFilter; label: string }> = [
-  { value: 'pending', label: '待审核' },
-  { value: 'approved', label: '已通过' },
-  { value: 'rejected', label: '已驳回' },
-  { value: 'published', label: '已发布' },
-  { value: 'all', label: '全部' },
+  { value: 'pending', label: tr('待审核') },
+  { value: 'approved', label: tr('已通过') },
+  { value: 'rejected', label: tr('已驳回') },
+  { value: 'published', label: tr('已发布') },
+  { value: 'all', label: tr('全部') },
 ];
 
 const QUICK_REASONS = [
-  '封面图不够清晰',
-  '标题吸引力不足',
-  '内容与品牌调性不符',
-  '疑似夸大宣传',
-  '缺少产品/购买引导',
+  tr('封面图不够清晰'),
+  tr('标题吸引力不足'),
+  tr('内容与品牌调性不符'),
+  tr('疑似夸大宣传'),
+  tr('缺少产品/购买引导'),
 ];
 
 const AdminReviewPage: React.FC = () => {
@@ -110,7 +111,7 @@ const AdminReviewPage: React.FC = () => {
     if (!activeDraft) return;
     const reason = [quickReason, note.trim()].filter(Boolean).join('；');
     if (!reason) {
-      toast.error('请先选择或填写驳回原因');
+      toast.error(tr('请先选择或填写驳回原因'));
       return;
     }
     rejectDraft(activeDraft.id, reason);
@@ -138,8 +139,8 @@ const AdminReviewPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="内容审核"
-        description="智能体团队生成的图文在这里人工把关：通过后自动进入发布，驳回退回创作"
+        title={tr("内容审核")}
+        description={tr("智能体团队生成的图文在这里人工把关：通过后自动进入发布，驳回退回创作")}
       />
 
       <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
@@ -170,7 +171,7 @@ const AdminReviewPage: React.FC = () => {
             {filteredDrafts.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-card-border bg-card/60 py-12 text-center">
                 <Inbox className="size-5 text-muted-foreground" />
-                <p className="text-[12px] text-muted-foreground">这里还没有内容</p>
+                <p className="text-[12px] text-muted-foreground">{tr('这里还没有内容')}</p>
               </div>
             ) : (
               filteredDrafts.map((draft) => {
@@ -203,7 +204,7 @@ const AdminReviewPage: React.FC = () => {
                       </p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                         <span className="rounded-sm border border-card-border bg-muted/40 px-1.5 text-[10px] leading-4 text-muted-foreground">
-                          {draft.platform}
+                          {tr(draft.platform)}
                         </span>
                         <span
                           className={cn(
@@ -211,7 +212,7 @@ const AdminReviewPage: React.FC = () => {
                             meta.className,
                           )}
                         >
-                          {draft.status === 'pending' ? '待审核' : meta.label}
+                          {draft.status === 'pending' ? tr('待审核') : meta.label}
                         </span>
                       </div>
                       <p className="tnum mt-1 text-[10px] text-muted-foreground">{draft.createdAt}</p>
@@ -231,9 +232,9 @@ const AdminReviewPage: React.FC = () => {
               <div className="rounded-xl border border-card-border bg-card p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-[15px] font-medium text-foreground">人工审核</h3>
+                    <h3 className="text-[15px] font-medium text-foreground">{tr('人工审核')}</h3>
                     <p className="mt-0.5 text-[12px] text-muted-foreground">
-                      草稿 ID：{activeDraft.id}
+                      {tr('草稿 ID：')}{activeDraft.id}
                     </p>
                   </div>
                   <span
@@ -250,7 +251,7 @@ const AdminReviewPage: React.FC = () => {
                   <div className="mt-4 space-y-4">
                     <div>
                       <p className="text-[12px] font-medium text-foreground">
-                        驳回原因 <span className="font-normal text-muted-foreground">（驳回时必填）</span>
+                        {tr('驳回原因')} <span className="font-normal text-muted-foreground">{tr('（驳回时必填）')}</span>
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {QUICK_REASONS.map((reason) => (
@@ -278,7 +279,7 @@ const AdminReviewPage: React.FC = () => {
                         htmlFor="review-note"
                         className="text-[12px] font-medium text-foreground"
                       >
-                        补充意见
+                        {tr('补充意见')}
                       </label>
                       <Textarea
                         id="review-note"
@@ -286,14 +287,14 @@ const AdminReviewPage: React.FC = () => {
                         onChange={(event) => setNote(event.target.value)}
                         rows={3}
                         className="mt-1.5"
-                        placeholder="写给创作智能体的修改建议，例如：标题再突出「非遗手作」，第二张图换成场景图"
+                        placeholder={tr("写给创作智能体的修改建议，例如：标题再突出「非遗手作」，第二张图换成场景图")}
                       />
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 border-t border-card-border pt-4">
                       <Button type="button" onClick={handleApprove}>
                         <CheckCircle2 className="size-4" />
-                        通过审核
+                        {tr('通过审核')}
                       </Button>
                       <Button
                         type="button"
@@ -302,10 +303,10 @@ const AdminReviewPage: React.FC = () => {
                         onClick={handleReject}
                       >
                         <XCircle className="size-4" />
-                        驳回并退回创作
+                        {tr('驳回并退回创作')}
                       </Button>
                       <span className="ml-auto text-[11px] text-muted-foreground">
-                        审核人：运营管理员
+                        {tr('审核人：运营管理员')}
                       </span>
                     </div>
                   </div>
@@ -316,18 +317,18 @@ const AdminReviewPage: React.FC = () => {
                     <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2.5 text-[12px] leading-relaxed text-emerald-800">
                       <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
                       <div>
-                        <p className="font-medium">已通过审核，等待发布</p>
+                        <p className="font-medium">{tr('已通过审核，等待发布')}</p>
                         <p className="mt-0.5 text-emerald-700/80">
-                          {activeDraft.reviewer ?? '运营管理员'} · {activeDraft.reviewedAt ?? '刚刚'}
+                          {activeDraft.reviewer ?? tr('运营管理员')} · {activeDraft.reviewedAt ?? tr('刚刚')}
                         </p>
                       </div>
                     </div>
                     <Button type="button" onClick={handlePublish}>
                       <Send className="size-4" />
-                      发布到{activeDraft.platform}
+                      {tr('发布到')}{tr(activeDraft.platform)}
                     </Button>
                     <p className="text-[11px] leading-relaxed text-muted-foreground">
-                      点击后会打开真实 Chrome，进入小红书发布页并自动上传图片、填写图文并提交发布。
+                      {tr('点击后会打开真实 Chrome，进入小红书发布页并自动上传图片、填写图文并提交发布。')}
                     </p>
                   </div>
                 ) : null}
@@ -337,16 +338,16 @@ const AdminReviewPage: React.FC = () => {
                     <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50/60 px-3 py-2.5 text-[12px] leading-relaxed text-rose-800">
                       <XCircle className="mt-0.5 size-4 shrink-0" />
                       <div>
-                        <p className="font-medium">已驳回，退回创作环节修改</p>
-                        <p className="mt-1">驳回原因：{activeDraft.rejectReason ?? '未填写'}</p>
+                        <p className="font-medium">{tr('已驳回，退回创作环节修改')}</p>
+                        <p className="mt-1">{tr('驳回原因：')}{activeDraft.rejectReason ?? tr('未填写')}</p>
                         <p className="mt-0.5 text-rose-700/80">
-                          {activeDraft.reviewer ?? '运营管理员'} · {activeDraft.reviewedAt ?? '刚刚'}
+                          {activeDraft.reviewer ?? tr('运营管理员')} · {activeDraft.reviewedAt ?? tr('刚刚')}
                         </p>
                       </div>
                     </div>
                     <Button type="button" variant="outline" onClick={handleResubmit}>
                       <RotateCcw className="size-4" />
-                      修改完成，重新送审
+                      {tr('修改完成，重新送审')}
                     </Button>
                   </div>
                 ) : null}
@@ -355,9 +356,9 @@ const AdminReviewPage: React.FC = () => {
                   <div className="mt-4 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50/60 px-3 py-2.5 text-[12px] leading-relaxed text-sky-800">
                     <Clock3 className="mt-0.5 size-4 shrink-0" />
                     <div>
-                      <p className="font-medium">已发布至{activeDraft.platform}</p>
+                      <p className="font-medium">{tr('已发布至')}{tr(activeDraft.platform)}</p>
                       <p className="mt-0.5 text-sky-700/80">
-                        {activeDraft.reviewer ?? '运营管理员'} · {activeDraft.reviewedAt ?? '刚刚'}
+                        {activeDraft.reviewer ?? tr('运营管理员')} · {activeDraft.reviewedAt ?? tr('刚刚')}
                       </p>
                     </div>
                   </div>
@@ -369,7 +370,7 @@ const AdminReviewPage: React.FC = () => {
         ) : (
           <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-card-border bg-card/60 py-20 text-center">
             <Inbox className="size-7 text-muted-foreground" />
-            <p className="text-[13px] text-muted-foreground">当前分类下没有待处理的内容</p>
+            <p className="text-[13px] text-muted-foreground">{tr('当前分类下没有待处理的内容')}</p>
           </div>
         )}
       </div>

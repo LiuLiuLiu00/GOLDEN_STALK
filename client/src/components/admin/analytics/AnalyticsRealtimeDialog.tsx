@@ -14,6 +14,7 @@ import type {
 } from '@shared/api.interface';
 import AnalyticsEmptyState from './AnalyticsEmptyState';
 import { deviceTypeLabel, formatClock, formatCount } from './analytics-format';
+import { tr } from '@/lib/admin-i18n';
 
 const MINUTE_COLOR = '#8c422c';
 
@@ -39,7 +40,7 @@ const AnalyticsRealtimeDialog: React.FC<AnalyticsRealtimeDialogProps> = ({
     const chartOption: EChartsOption = {
       color: [MINUTE_COLOR],
       tooltip: { trigger: 'axis' },
-      legend: { bottom: 0, type: 'scroll', data: ['活跃访客'] },
+      legend: { bottom: 0, type: 'scroll', data: [tr('活跃访客')] },
       grid: { left: '3%', right: '4%', top: 20, bottom: '20%', containLabel: true },
       xAxis: {
         type: 'category',
@@ -50,7 +51,7 @@ const AnalyticsRealtimeDialog: React.FC<AnalyticsRealtimeDialogProps> = ({
       yAxis: { type: 'value', minInterval: 1 },
       series: [
         {
-          name: '活跃访客',
+          name: tr('活跃访客'),
           type: 'line',
           smooth: true,
           showSymbol: false,
@@ -74,13 +75,13 @@ const AnalyticsRealtimeDialog: React.FC<AnalyticsRealtimeDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>实时报告</DialogTitle>
-          <DialogDescription>最近 30 分钟的活跃访客与最新事件</DialogDescription>
+          <DialogTitle>{tr('实时报告')}</DialogTitle>
+          <DialogDescription>{tr('最近 30 分钟的活跃访客与最新事件')}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="rounded-lg border border-card-border bg-card p-4">
-            <p className="text-[12px] text-muted-foreground">过去 30 分钟活跃访客</p>
+            <p className="text-[12px] text-muted-foreground">{tr('过去 30 分钟活跃访客')}</p>
             <p className="tnum mt-1.5 text-3xl font-medium leading-none text-primary">
               {formatCount(activeUsers30m)}
             </p>
@@ -88,7 +89,7 @@ const AnalyticsRealtimeDialog: React.FC<AnalyticsRealtimeDialogProps> = ({
 
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[13px] font-medium text-foreground">每分钟活跃用户数</h3>
+              <h3 className="text-[13px] font-medium text-foreground">{tr('每分钟活跃用户数')}</h3>
               <span className="tnum text-[11px] text-muted-foreground">{rangeLabel}</span>
             </div>
             {hasData ? (
@@ -96,8 +97,8 @@ const AnalyticsRealtimeDialog: React.FC<AnalyticsRealtimeDialogProps> = ({
             ) : (
               <div className="flex h-[300px] items-center justify-center rounded-lg border border-dashed border-border">
                 <AnalyticsEmptyState
-                  title="暂无分钟活跃数据"
-                  description="最近 30 分钟还没有访客活动。"
+                  title={tr("暂无分钟活跃数据")}
+                  description={tr("最近 30 分钟还没有访客活动。")}
                   className="p-0"
                 />
               </div>
@@ -105,11 +106,11 @@ const AnalyticsRealtimeDialog: React.FC<AnalyticsRealtimeDialogProps> = ({
           </div>
 
           <div>
-            <h3 className="mb-2 text-[13px] font-medium text-foreground">最近事件</h3>
+            <h3 className="mb-2 text-[13px] font-medium text-foreground">{tr('最近事件')}</h3>
             {events.length === 0 ? (
               <AnalyticsEmptyState
-                title="暂无最近事件"
-                description="有访客行为后会出现在这里。"
+                title={tr("暂无最近事件")}
+                description={tr("有访客行为后会出现在这里。")}
                 className="rounded-lg border border-dashed border-border p-4"
               />
             ) : (
@@ -130,8 +131,8 @@ const AnalyticsRealtimeDialog: React.FC<AnalyticsRealtimeDialogProps> = ({
                         {event.pagePath}
                       </p>
                       <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        {event.country || '未知地区'} · {deviceTypeLabel(event.deviceType)} ·{' '}
-                        {event.sourceLabel || event.sourceChannel || '直接访问'}
+                        {event.country || tr('未知地区')} · {deviceTypeLabel(event.deviceType)} ·{' '}
+                        {event.sourceLabel || event.sourceChannel || tr('直接访问')}
                       </p>
                     </div>
                   </li>

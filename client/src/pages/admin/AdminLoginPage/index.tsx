@@ -20,10 +20,12 @@ import { useAdminLogin } from '@/hooks/use-admin';
 import { getAdminToken, setAdminToken } from '@/lib/admin-auth';
 import { getApiErrorMessage } from '@/lib/api-error';
 import type { AdminLoginRequest } from '@shared/api.interface';
+import { tr } from '@/lib/admin-i18n';
+import AdminLangToggle from '@/components/admin/AdminLangToggle';
 
 const loginSchema = z.object({
-  email: z.string().trim().min(1, '请输入账号'),
-  password: z.string().min(1, '请输入密码'),
+  email: z.string().trim().min(1, tr('请输入账号')),
+  password: z.string().min(1, tr('请输入密码')),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -49,16 +51,19 @@ const AdminLoginPage: React.FC = () => {
     try {
       const response = await login.mutateAsync(request);
       setAdminToken(response.token);
-      toast.success('登录成功');
+      toast.success(tr('登录成功'));
       navigate('/admin', { replace: true });
     } catch (error) {
-      setErrorMessage(getApiErrorMessage(error, '登录失败，请检查邮箱与密码'));
+      setErrorMessage(getApiErrorMessage(error, tr('登录失败，请检查邮箱与密码')));
     }
   };
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-gallery text-gallery-foreground">
       <div className="gallery-vignette pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="absolute right-5 top-5 z-10">
+        <AdminLangToggle className="border-gallery-foreground/20 bg-gallery-foreground/10" />
+      </div>
       <div className="relative mx-auto grid min-h-screen w-full max-w-[1120px] items-center gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16">
         <div className="hidden lg:block">
           <div className="flex items-center gap-3">
@@ -71,7 +76,7 @@ const AdminLoginPage: React.FC = () => {
             GOLDEN STALK
           </h1>
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-gallery-foreground/65">
-            Golden Stalk 麦秆画艺廊运营管理台，处理订单、发货与作品库存。
+            {tr('Golden Stalk 麦秆画艺廊运营管理台，处理订单、发货与作品库存。')}
           </p>
           <div className="straw-rule mt-8 max-w-xs rounded-full" />
         </div>
@@ -88,17 +93,17 @@ const AdminLoginPage: React.FC = () => {
           <div className="rounded-xl border border-card-border bg-card p-6 text-card-foreground shadow-xl sm:p-8">
             <div className="mb-6">
               <h2 className="font-display text-2xl font-medium leading-tight text-foreground">
-                管理员登录
+                {tr('管理员登录')}
               </h2>
               <p className="mt-1.5 text-[13px] text-muted-foreground">
-                使用管理员账号与密码进入运营台。
+                {tr('使用管理员账号与密码进入运营台。')}
               </p>
             </div>
 
             {errorMessage ? (
               <Alert variant="destructive" className="mb-4">
                 <AlertCircle className="size-4" />
-                <AlertTitle>登录失败</AlertTitle>
+                <AlertTitle>{tr('登录失败')}</AlertTitle>
                 <AlertDescription>{errorMessage}</AlertDescription>
               </Alert>
             ) : null}
@@ -111,13 +116,13 @@ const AdminLoginPage: React.FC = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        账号 <span aria-hidden="true" className="text-destructive">*</span>
+                        {tr('账号')} <span aria-hidden="true" className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
                         <Input
                           type="text"
                           autoComplete="username"
-                          placeholder="请输入管理员账号"
+                          placeholder={tr("请输入管理员账号")}
                           {...field}
                         />
                       </FormControl>
@@ -131,13 +136,13 @@ const AdminLoginPage: React.FC = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        密码 <span aria-hidden="true" className="text-destructive">*</span>
+                        {tr('密码')} <span aria-hidden="true" className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
                         <Input
                           type="password"
                           autoComplete="current-password"
-                          placeholder="请输入密码"
+                          placeholder={tr("请输入密码")}
                           {...field}
                         />
                       </FormControl>
@@ -147,7 +152,7 @@ const AdminLoginPage: React.FC = () => {
                 />
                 <Button type="submit" className="w-full" disabled={login.isPending}>
                   {login.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
-                  {login.isPending ? '登录中…' : '登录'}
+                  {login.isPending ? tr('登录中…') : tr('登录')}
                 </Button>
               </form>
             </Form>
@@ -158,11 +163,11 @@ const AdminLoginPage: React.FC = () => {
                 className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-primary"
               >
                 <ArrowLeft className="size-3.5" />
-                返回店铺
+                {tr('返回店铺')}
               </Link>
               {hasSession ? (
                 <Link to="/admin" className="text-primary underline-offset-4 hover:underline">
-                  当前已登录，进入管理后台
+                  {tr('当前已登录，进入管理后台')}
                 </Link>
               ) : null}
             </div>

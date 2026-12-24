@@ -24,6 +24,8 @@ import { clearAdminToken, getAdminToken } from '@/lib/admin-auth';
 import { useAgentDemo } from '@/lib/agent-demo-store';
 import { cn } from '@/lib/utils';
 import AdminContentSkeleton from '../components/AdminContentSkeleton';
+import AdminLangToggle from '@/components/admin/AdminLangToggle';
+import { tr } from '@/lib/admin-i18n';
 
 interface AdminNavItem {
   to: string;
@@ -33,14 +35,14 @@ interface AdminNavItem {
 }
 
 const NAV_ITEMS: AdminNavItem[] = [
-  { to: '/admin', label: '概览', icon: LayoutDashboard, end: true },
-  { to: '/admin/analytics', label: '流量看板', icon: BarChart3, end: false },
-  { to: '/admin/agent-tasks', label: '获客任务', icon: Bot, end: false },
-  { to: '/admin/review', label: '内容审核', icon: FileCheck2, end: false },
-  { to: '/admin/orders', label: '订单', icon: ShoppingBag, end: false },
-  { to: '/admin/products', label: '商品', icon: Package, end: false },
-  { to: '/admin/messages', label: '留言', icon: Mail, end: false },
-  { to: '/admin/export', label: '数据导出', icon: Archive, end: false },
+  { to: '/admin', label: tr('概览'), icon: LayoutDashboard, end: true },
+  { to: '/admin/analytics', label: tr('流量看板'), icon: BarChart3, end: false },
+  { to: '/admin/agent-tasks', label: tr('获客任务'), icon: Bot, end: false },
+  { to: '/admin/review', label: tr('内容审核'), icon: FileCheck2, end: false },
+  { to: '/admin/orders', label: tr('订单'), icon: ShoppingBag, end: false },
+  { to: '/admin/products', label: tr('商品'), icon: Package, end: false },
+  { to: '/admin/messages', label: tr('留言'), icon: Mail, end: false },
+  { to: '/admin/export', label: tr('数据导出'), icon: Archive, end: false },
 ];
 
 const AdminLayout: React.FC = () => {
@@ -65,10 +67,10 @@ const AdminLayout: React.FC = () => {
         await logout.mutateAsync(token);
       }
     } catch (error) {
-      logger.warn('管理员退出登录请求失败', error);
+      logger.warn(tr('管理员退出登录请求失败'), error);
     } finally {
       clearAdminToken();
-      toast.success('已退出登录');
+      toast.success(tr('已退出登录'));
       navigate('/admin/login', { replace: true });
     }
   };
@@ -91,7 +93,7 @@ const AdminLayout: React.FC = () => {
           <div className="straw-rule mt-4 rounded-full" />
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2" aria-label="后台导航">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2" aria-label={tr("后台导航")}>
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
@@ -140,12 +142,18 @@ const AdminLayout: React.FC = () => {
             </div>
           ) : null}
 
+          <div className="flex items-center justify-between px-3 py-1.5">
+            <span className="text-[11px] tracking-wide text-sidebar-foreground/55">
+              {tr('语言')}
+            </span>
+            <AdminLangToggle />
+          </div>
           <Link
             to="/"
             className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
           >
             <Store className="size-4" />
-            返回店铺
+            {tr('返回店铺')}
           </Link>
           <Button
             type="button"
@@ -159,7 +167,7 @@ const AdminLayout: React.FC = () => {
             ) : (
               <LogOut className="size-4" />
             )}
-            {logout.isPending ? '退出中…' : '退出登录'}
+            {logout.isPending ? tr('退出中…') : tr('退出登录')}
           </Button>
         </div>
       </aside>
@@ -175,6 +183,8 @@ const AdminLayout: React.FC = () => {
                 GOLDEN STALK
               </p>
             </div>
+            <div className="flex shrink-0 items-center gap-2">
+            <AdminLangToggle compact />
             <Button
               type="button"
               variant="ghost"
@@ -188,12 +198,13 @@ const AdminLayout: React.FC = () => {
               ) : (
                 <LogOut className="size-3.5" />
               )}
-              退出
+              {tr('退出')}
             </Button>
+            </div>
           </div>
           <nav
             className="mt-3 flex items-center gap-1 overflow-x-auto px-4 pb-2"
-            aria-label="后台导航"
+            aria-label={tr("后台导航")}
           >
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -223,7 +234,7 @@ const AdminLayout: React.FC = () => {
               className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground"
             >
               <Store className="size-4" />
-              返回店铺
+              {tr('返回店铺')}
             </Link>
           </nav>
         </header>

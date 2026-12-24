@@ -30,6 +30,7 @@ import DemoTag from '../components/DemoTag';
 import MessageDetailDialog from './components/MessageDetailDialog';
 import MessageStatusBadge from './components/MessageStatusBadge';
 import { UniversalLink } from '@lark-apaas/client-toolkit/components/UniversalLink';
+import { tr } from '@/lib/admin-i18n';
 
 type StatusFilter = MessageStatus | 'all';
 
@@ -39,7 +40,7 @@ interface StatusFilterItem {
 }
 
 const STATUS_FILTERS: StatusFilterItem[] = [
-  { value: 'all', label: '全部' },
+  { value: 'all', label: tr('全部') },
   ...MESSAGE_STATUSES.map((status: MessageStatus): StatusFilterItem => ({
     value: status,
     label: MESSAGE_STATUS_LABELS_ZH[status],
@@ -97,7 +98,7 @@ const AdminMessagesPage: React.FC = () => {
   const columns = useMemo<TableColumnsType<ContactMessage>>(
     () => [
       {
-        title: '客户',
+        title: tr('客户'),
         dataIndex: 'name',
         key: 'customer',
         fixed: 'left',
@@ -121,7 +122,7 @@ const AdminMessagesPage: React.FC = () => {
         ),
       },
       {
-        title: '主题',
+        title: tr('主题'),
         dataIndex: 'topic',
         key: 'topic',
         width: 110,
@@ -132,7 +133,7 @@ const AdminMessagesPage: React.FC = () => {
         ),
       },
       {
-        title: '留言',
+        title: tr('留言'),
         dataIndex: 'message',
         key: 'message',
         width: 320,
@@ -143,14 +144,14 @@ const AdminMessagesPage: React.FC = () => {
         ),
       },
       {
-        title: '状态',
+        title: tr('状态'),
         dataIndex: 'status',
         key: 'status',
         width: 100,
         render: (_, record) => <MessageStatusBadge status={record.status} />,
       },
       {
-        title: '提交时间',
+        title: tr('提交时间'),
         dataIndex: 'createdAt',
         key: 'createdAt',
         width: 150,
@@ -161,7 +162,7 @@ const AdminMessagesPage: React.FC = () => {
         ),
       },
       {
-        title: '操作',
+        title: tr('操作'),
         key: 'action',
         fixed: 'right',
         width: 90,
@@ -173,7 +174,7 @@ const AdminMessagesPage: React.FC = () => {
             className="text-primary"
             onClick={() => handleView(record)}
           >
-            查看
+            {tr('查看')}
           </Button>
         ),
       },
@@ -228,11 +229,11 @@ const AdminMessagesPage: React.FC = () => {
 
   const header = (
     <AdminPageHeader
-      title="留言管理"
-      description="查看客户咨询、邮箱与处理进度"
+      title={tr("留言管理")}
+      description={tr("查看客户咨询、邮箱与处理进度")}
       actions={
         query.data ? (
-          <span className="tnum text-[12px] text-muted-foreground">共 {total} 条留言</span>
+          <span className="tnum text-[12px] text-muted-foreground">{tr('共')} {total} {tr('条留言')}</span>
         ) : undefined
       }
     />
@@ -243,7 +244,7 @@ const AdminMessagesPage: React.FC = () => {
       <div className="space-y-5">
         {header}
         <AdminErrorState
-          message={getApiErrorMessage(query.error, '加载留言失败')}
+          message={getApiErrorMessage(query.error, tr('加载留言失败'))}
           onRetry={() => void query.refetch()}
           retrying={query.isFetching}
         />
@@ -255,7 +256,7 @@ const AdminMessagesPage: React.FC = () => {
     <div className="space-y-5">
       {header}
 
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="按留言状态筛选">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={tr("按留言状态筛选")}>
         {STATUS_FILTERS.map((item) => {
           const active = status === item.value;
           return (
@@ -284,7 +285,7 @@ const AdminMessagesPage: React.FC = () => {
 
       {query.isError ? (
         <AdminErrorState
-          message={getApiErrorMessage(query.error, '加载留言失败')}
+          message={getApiErrorMessage(query.error, tr('加载留言失败'))}
           onRetry={() => void query.refetch()}
           retrying={query.isFetching}
         />
@@ -294,20 +295,20 @@ const AdminMessagesPage: React.FC = () => {
         <form className="flex flex-wrap items-center gap-2" onSubmit={handleSearchSubmit}>
           <Input
             id="admin-message-search"
-            aria-label="搜索姓名、邮箱或留言内容"
-            placeholder="搜索姓名、邮箱或留言内容"
+            aria-label={tr("搜索姓名、邮箱或留言内容")}
+            placeholder={tr("搜索姓名、邮箱或留言内容")}
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
             className="min-w-0 flex-1 sm:max-w-xs"
           />
           <Button type="submit" size="sm" variant="secondary">
             <Search className="size-3.5" />
-            搜索
+            {tr('搜索')}
           </Button>
           {submittedKeyword !== '' ? (
             <Button type="button" size="sm" variant="ghost" onClick={handleClearSearch}>
               <X className="size-3.5" />
-              清除
+              {tr('清除')}
             </Button>
           ) : null}
         </form>
@@ -325,8 +326,8 @@ const AdminMessagesPage: React.FC = () => {
                   <EmptyMedia variant="icon">
                     <Inbox className="size-5" />
                   </EmptyMedia>
-                  <EmptyTitle>暂无留言</EmptyTitle>
-                  <EmptyDescription>暂无留言，或调整筛选条件。</EmptyDescription>
+                  <EmptyTitle>{tr('暂无留言')}</EmptyTitle>
+                  <EmptyDescription>{tr('暂无留言，或调整筛选条件。')}</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ),
@@ -339,7 +340,7 @@ const AdminMessagesPage: React.FC = () => {
                   total,
                   showSizeChanger: true,
                   pageSizeOptions: [10, 20, 50],
-                  showTotal: (count: number) => `共 ${count} 条`,
+                  showTotal: (count: number) => `${tr('共')} ${count} ${tr('条')}`,
                   onChange: handlePageChange,
                 }
               : false

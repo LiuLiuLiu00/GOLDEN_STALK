@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import type { AgentTask } from '@/lib/agent-demo-store';
+import { tr } from '@/lib/admin-i18n';
 
 interface TaskLogDialogProps {
   task: AgentTask | null;
@@ -20,7 +21,7 @@ const TaskLogDialog: React.FC<TaskLogDialogProps> = ({ task, onOpenChange }) => 
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <ScrollText className="size-4 text-wheat-deep" />
-          执行日志
+          {tr('执行日志')}
         </DialogTitle>
         <DialogDescription>{task?.name}</DialogDescription>
       </DialogHeader>
@@ -34,7 +35,7 @@ const TaskLogDialog: React.FC<TaskLogDialogProps> = ({ task, onOpenChange }) => 
             </div>
           ))
         ) : (
-          <p className="text-[12px] text-muted-foreground">暂无日志</p>
+          <p className="text-[12px] text-muted-foreground">{tr('暂无日志')}</p>
         )}
       </div>
     </DialogContent>

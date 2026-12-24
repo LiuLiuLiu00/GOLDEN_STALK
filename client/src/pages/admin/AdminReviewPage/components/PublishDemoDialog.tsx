@@ -20,6 +20,7 @@ import {
   startPublisherAgentJob,
 } from '@/lib/publisher-agent';
 import ConfettiBurst from './ConfettiBurst';
+import { tr } from '@/lib/admin-i18n';
 import {
   getPublishDemoStatus,
   startPublishDemo,
@@ -47,12 +48,12 @@ const ORDER: PublishDemoPhase[] = [
 ];
 
 const STEPS: Array<{ label: string; start: number; end: number }> = [
-  { label: '打开 Chrome 并进入小红书发布页', start: 0, end: 1 },
-  { label: '检查登录状态（首次需在 Chrome 窗口扫码）', start: 2, end: 2 },
-  { label: '上传图文素材', start: 3, end: 3 },
-  { label: '填写标题与正文', start: 4, end: 4 },
-  { label: '自动提交发布', start: 5, end: 6 },
-  { label: '发布完成', start: 7, end: 7 },
+  { label: tr('打开 Chrome 并进入小红书发布页'), start: 0, end: 1 },
+  { label: tr('检查登录状态（首次需在 Chrome 窗口扫码）'), start: 2, end: 2 },
+  { label: tr('上传图文素材'), start: 3, end: 3 },
+  { label: tr('填写标题与正文'), start: 4, end: 4 },
+  { label: tr('自动提交发布'), start: 5, end: 6 },
+  { label: tr('发布完成'), start: 7, end: 7 },
 ];
 
 const PublishDemoDialog: React.FC<PublishDemoDialogProps> = ({
@@ -121,7 +122,7 @@ const PublishDemoDialog: React.FC<PublishDemoDialogProps> = ({
           const alive = await pingPublisherAgent();
           if (!alive.ok) {
             throw new Error(
-              PUBLISHER_AGENT_HINT + (alive.error ? '（诊断：' + alive.error + '）' : ''),
+              PUBLISHER_AGENT_HINT + (alive.error ? tr('（诊断：') + alive.error + tr('）') : ''),
             );
           }
           initial = await startPublisherAgentJob(payload);
@@ -187,10 +188,10 @@ const PublishDemoDialog: React.FC<PublishDemoDialogProps> = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Rocket className="size-4 text-wheat-deep" />
-            发布到小红书
+            {tr('发布到小红书')}
           </DialogTitle>
           <DialogDescription className="line-clamp-2">
-            {draft ? `${draft.platform} · ${draft.title}` : '准备发布图文'}
+            {draft ? `${tr(draft.platform)} · ${draft.title}` : tr('准备发布图文')}
           </DialogDescription>
         </DialogHeader>
 
@@ -242,7 +243,7 @@ const PublishDemoDialog: React.FC<PublishDemoDialogProps> = ({
                     </p>
                     {index === 1 && state === 'active' ? (
                       <p className="mt-0.5 text-[11px] leading-relaxed text-amber-700">
-                        请在弹出的 Chrome 窗口中完成扫码或短信登录，登录后流程会自动继续
+                        {tr('请在弹出的 Chrome 窗口中完成扫码或短信登录，登录后流程会自动继续')}
                       </p>
                     ) : null}
                   </div>
@@ -286,19 +287,19 @@ const PublishDemoDialog: React.FC<PublishDemoDialogProps> = ({
                 </div>
               ))
             ) : (
-              <p className="text-[11px] text-muted-foreground">正在准备发布流程…</p>
+              <p className="text-[11px] text-muted-foreground">{tr('正在准备发布流程…')}</p>
             )}
           </div>
         </div>
 
         <DialogFooter className="gap-2 sm:justify-between">
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            审核通过后全自动执行：打开 Chrome → 上传图文 → 填写内容 → 提交发布
+            {tr('审核通过后全自动执行：打开 Chrome → 上传图文 → 填写内容 → 提交发布')}
           </p>
           <div className="flex items-center gap-2">
             {phase === 'done' || hasError ? (
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                关闭
+                {tr('关闭')}
               </Button>
             ) : null}
           </div>

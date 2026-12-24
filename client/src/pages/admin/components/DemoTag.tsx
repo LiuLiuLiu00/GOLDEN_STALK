@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { tr } from '@/lib/admin-i18n';
 
 interface DemoTagProps {
   className?: string;
@@ -13,7 +14,7 @@ const DemoTag: React.FC<DemoTagProps> = ({ className }) => {
         className,
       )}
     >
-      示例
+      {tr('示例')}
     </span>
   );
 };

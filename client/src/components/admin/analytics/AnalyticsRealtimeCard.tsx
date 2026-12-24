@@ -10,6 +10,7 @@ import type {
 import AnalyticsCard from './AnalyticsCard';
 import AnalyticsRealtimeDialog from './AnalyticsRealtimeDialog';
 import { formatCount, formatShare, sharePercent } from './analytics-format';
+import { tr } from '@/lib/admin-i18n';
 
 interface AnalyticsRealtimeCardProps {
   realtime: AdminAnalyticsResponse['realtime'];
@@ -40,11 +41,11 @@ const AnalyticsRealtimeCard: React.FC<AnalyticsRealtimeCardProps> = ({
 
   return (
     <AnalyticsCard
-      title="过去 30 分钟的活跃访客数"
+      title={tr("过去 30 分钟的活跃访客数")}
       action={
         <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
           <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-          实时
+          {tr('实时')}
         </span>
       }
     >
@@ -52,22 +53,22 @@ const AnalyticsRealtimeCard: React.FC<AnalyticsRealtimeCardProps> = ({
         <p className="tnum text-3xl font-medium leading-none text-foreground">
           {formatCount(realtime.activeUsers30m)}
         </p>
-        <span className="pb-0.5 text-[12px] text-muted-foreground">位访客</span>
+        <span className="pb-0.5 text-[12px] text-muted-foreground">{tr('位访客')}</span>
       </div>
 
       <div className="mt-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-[12px] text-muted-foreground">每分钟活跃用户数</h3>
-          <span className="text-[11px] text-muted-foreground">最近 30 分钟</span>
+          <h3 className="text-[12px] text-muted-foreground">{tr('每分钟活跃用户数')}</h3>
+          <span className="text-[11px] text-muted-foreground">{tr('最近 30 分钟')}</span>
         </div>
         {points.length === 0 ? (
-          <p className="mt-2 text-[12px] text-muted-foreground">暂无分钟活跃数据</p>
+          <p className="mt-2 text-[12px] text-muted-foreground">{tr('暂无分钟活跃数据')}</p>
         ) : (
           <>
             <div
               className="mt-2 flex h-16 items-end gap-[2px]"
               role="group"
-              aria-label="每分钟活跃用户数柱状图"
+              aria-label={tr("每分钟活跃用户数柱状图")}
             >
               {points.map((point: AnalyticsRealtimeMinute, index: number) => {
                 const heightPct: number =
@@ -77,7 +78,7 @@ const AnalyticsRealtimeCard: React.FC<AnalyticsRealtimeCardProps> = ({
                   <div
                     key={point.minute}
                     role="img"
-                    aria-label={`${point.label}，${point.users} 位活跃访客`}
+                    aria-label={`${point.label}${tr('，')}${point.users} ${tr('位活跃访客')}`}
                     className={cn(
                       'min-w-0 flex-1 rounded-sm',
                       point.users === 0 ? 'bg-muted' : isLast ? 'bg-primary' : 'bg-wheat',
@@ -96,16 +97,16 @@ const AnalyticsRealtimeCard: React.FC<AnalyticsRealtimeCardProps> = ({
       </div>
 
       <div className="mt-4 border-t border-border pt-4">
-        <h3 className="text-[12px] text-muted-foreground">国家 / 地区</h3>
+        <h3 className="text-[12px] text-muted-foreground">{tr('国家 / 地区')}</h3>
         {topCountries.length === 0 ? (
-          <p className="mt-2 text-[12px] text-muted-foreground">暂无国家/地区数据</p>
+          <p className="mt-2 text-[12px] text-muted-foreground">{tr('暂无国家/地区数据')}</p>
         ) : (
           <ul className="mt-2 space-y-2.5">
             {topCountries.map((row: AnalyticsCountryRow, index: number) => (
               <li key={`${row.country}-${index}`} className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate text-[12px] text-foreground">
-                    {row.country || '未知地区'}
+                    {row.country || tr('未知地区')}
                   </span>
                   <span className="tnum shrink-0 text-[12px] text-foreground">
                     {formatCount(row.visitors)}
@@ -135,7 +136,7 @@ const AnalyticsRealtimeCard: React.FC<AnalyticsRealtimeCardProps> = ({
         className="mt-4 w-full"
         onClick={() => setDialogOpen(true)}
       >
-        查看实时报告
+        {tr('查看实时报告')}
         <ArrowRight className="size-3.5" />
       </Button>
 

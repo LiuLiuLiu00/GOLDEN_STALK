@@ -31,6 +31,7 @@ import AdminErrorState from '../components/AdminErrorState';
 import AdminPageHeader from '../components/AdminPageHeader';
 import DemoTag from '../components/DemoTag';
 import PaymentStatusBadge from '../components/PaymentStatusBadge';
+import { tr } from '@/lib/admin-i18n';
 
 type StatusFilter = OrderStatus | 'all';
 
@@ -40,7 +41,7 @@ interface StatusFilterItem {
 }
 
 const STATUS_FILTERS: StatusFilterItem[] = [
-  { value: 'all', label: '全部' },
+  { value: 'all', label: tr('全部') },
   ...ORDER_STATUSES.map((status): StatusFilterItem => ({
     value: status,
     label: ORDER_STATUS_LABELS_ZH[status],
@@ -49,7 +50,7 @@ const STATUS_FILTERS: StatusFilterItem[] = [
 
 const orderColumns: TableColumnsType<AdminOrderSummary> = [
   {
-    title: '订单号',
+    title: tr('订单号'),
     dataIndex: 'orderNumber',
     key: 'orderNumber',
     fixed: 'left',
@@ -67,7 +68,7 @@ const orderColumns: TableColumnsType<AdminOrderSummary> = [
     ),
   },
   {
-    title: '客户',
+    title: tr('客户'),
     dataIndex: 'customerName',
     key: 'customerName',
     width: 190,
@@ -79,7 +80,7 @@ const orderColumns: TableColumnsType<AdminOrderSummary> = [
     ),
   },
   {
-    title: '金额',
+    title: tr('金额'),
     dataIndex: 'totalCents',
     key: 'totalCents',
     width: 100,
@@ -89,14 +90,14 @@ const orderColumns: TableColumnsType<AdminOrderSummary> = [
     ),
   },
   {
-    title: '支付',
+    title: tr('支付'),
     dataIndex: 'paymentStatus',
     key: 'paymentStatus',
     width: 90,
     render: (_, record) => <PaymentStatusBadge status={record.paymentStatus} />,
   },
   {
-    title: '发货',
+    title: tr('发货'),
     dataIndex: 'fulfillmentStatus',
     key: 'fulfillmentStatus',
     width: 90,
@@ -107,14 +108,14 @@ const orderColumns: TableColumnsType<AdminOrderSummary> = [
     ),
   },
   {
-    title: '订单状态',
+    title: tr('订单状态'),
     dataIndex: 'status',
     key: 'status',
     width: 130,
     render: (_, record) => <OrderStatusBadge status={record.status} locale="zh" />,
   },
   {
-    title: '下单时间',
+    title: tr('下单时间'),
     dataIndex: 'createdAt',
     key: 'createdAt',
     width: 150,
@@ -125,7 +126,7 @@ const orderColumns: TableColumnsType<AdminOrderSummary> = [
     ),
   },
   {
-    title: '操作',
+    title: tr('操作'),
     key: 'action',
     fixed: 'right',
     width: 80,
@@ -134,7 +135,7 @@ const orderColumns: TableColumnsType<AdminOrderSummary> = [
         to={`/admin/orders/${record.orderNumber}`}
         className="text-[13px] font-medium text-primary underline-offset-4 hover:underline"
       >
-        查看
+        {tr('查看')}
       </Link>
     ),
   },
@@ -218,8 +219,8 @@ const AdminOrdersPage: React.FC = () => {
 
   const header = (
     <AdminPageHeader
-      title="订单管理"
-      description="按状态筛选与搜索订单，查看支付、发货进度并进入详情处理。"
+      title={tr("订单管理")}
+      description={tr("按状态筛选与搜索订单，查看支付、发货进度并进入详情处理。")}
     />
   );
 
@@ -228,7 +229,7 @@ const AdminOrdersPage: React.FC = () => {
       <div className="space-y-5">
         {header}
         <AdminErrorState
-          message={getApiErrorMessage(query.error, '加载订单失败')}
+          message={getApiErrorMessage(query.error, tr('加载订单失败'))}
           onRetry={() => void query.refetch()}
           retrying={query.isFetching}
         />
@@ -240,7 +241,7 @@ const AdminOrdersPage: React.FC = () => {
     <div className="space-y-5">
       {header}
 
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="按订单状态筛选">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={tr("按订单状态筛选")}>
         {STATUS_FILTERS.map((item) => {
           const active = status === item.value;
           return (
@@ -269,7 +270,7 @@ const AdminOrdersPage: React.FC = () => {
 
       {query.isError ? (
         <AdminErrorState
-          message={getApiErrorMessage(query.error, '加载订单失败')}
+          message={getApiErrorMessage(query.error, tr('加载订单失败'))}
           onRetry={() => void query.refetch()}
           retrying={query.isFetching}
         />
@@ -279,24 +280,24 @@ const AdminOrdersPage: React.FC = () => {
         <form className="flex flex-wrap items-center gap-2" onSubmit={handleSearchSubmit}>
           <Input
             id="admin-order-search"
-            aria-label="搜索订单号、客户或邮箱"
-            placeholder="搜索订单号、客户或邮箱"
+            aria-label={tr("搜索订单号、客户或邮箱")}
+            placeholder={tr("搜索订单号、客户或邮箱")}
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
             className="min-w-0 flex-1 sm:max-w-xs"
           />
           <Button type="submit" size="sm" variant="secondary">
             <Search className="size-3.5" />
-            搜索
+            {tr('搜索')}
           </Button>
           {submittedKeyword !== '' ? (
             <Button type="button" size="sm" variant="ghost" onClick={handleClearSearch}>
               <X className="size-3.5" />
-              清除
+              {tr('清除')}
             </Button>
           ) : null}
           <span className="tnum ml-auto text-[12px] text-muted-foreground">
-            共 {total} 条订单
+            {tr('共')} {total} {tr('条订单')}
           </span>
         </form>
 
@@ -313,8 +314,8 @@ const AdminOrdersPage: React.FC = () => {
                   <EmptyMedia variant="icon">
                     <SearchX className="size-5" />
                   </EmptyMedia>
-                  <EmptyTitle>没有找到订单</EmptyTitle>
-                  <EmptyDescription>换个状态或搜索关键词再试试。</EmptyDescription>
+                  <EmptyTitle>{tr('没有找到订单')}</EmptyTitle>
+                  <EmptyDescription>{tr('换个状态或搜索关键词再试试。')}</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ),
@@ -327,7 +328,7 @@ const AdminOrdersPage: React.FC = () => {
                   total,
                   showSizeChanger: true,
                   pageSizeOptions: [10, 20, 50],
-                  showTotal: (count: number) => `共 ${count} 条`,
+                  showTotal: (count: number) => `${tr('共')} ${count} ${tr('条')}`,
                   onChange: handlePageChange,
                 }
               : false

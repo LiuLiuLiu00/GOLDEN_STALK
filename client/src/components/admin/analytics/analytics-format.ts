@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { tr } from '@/lib/admin-i18n';
 import {
   DEVICE_TYPE_LABELS_ZH,
   type AnalyticsRangeDays,
@@ -26,8 +27,8 @@ export function formatRefreshTime(iso: string): string {
 }
 
 export function formatRangeLabel(days: AnalyticsRangeDays): string {
-  if (days === 180) return '近半年';
-  return `过去 ${days} 天`;
+  if (days === 180) return tr('近半年');
+  return `${tr('过去')} ${days} ${tr('天')}`;
 }
 
 export function formatConversionRate(numerator: number, denominator: number): string {
