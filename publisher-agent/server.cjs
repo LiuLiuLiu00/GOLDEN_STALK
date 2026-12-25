@@ -7,6 +7,7 @@ const fsp = fs.promises;
 const path = require('path');
 const os = require('os');
 const { chromium } = require('playwright-core');
+const { AI_CURSOR_INIT_SCRIPT } = require('./ai-cursor.cjs');
 
 const PORT = Number(process.env.GS_AGENT_PORT || 17890);
 const HOST = '127.0.0.1';
@@ -132,6 +133,18 @@ async function downloadImages(images) {
   return files;
 }
 
+async function setAiCursor(target, active) {
+  try {
+    await target.evaluate((flag) => {
+      if (window.__gsAiCursor) {
+        window.__gsAiCursor.setActive(flag);
+      }
+    }, active);
+  } catch (e) {
+    /* ignore */
+  }
+}
+
 async function isLoginPage(target) {
   try {
     if (target.url().includes('/login')) {
@@ -191,6 +204,7 @@ async function execute(payload) {
         '--window-size=1440,960',
       ],
     });
+    await context.addInitScript({ content: AI_CURSOR_INIT_SCRIPT });
     context.on('close', () => {
       if (!closingByService && running) {
         running = false;
@@ -215,6 +229,7 @@ async function execute(payload) {
         await qrSwitch.click({ timeout: 3000 }).catch(() => undefined);
         await target.waitForTimeout(800);
       }
+      await setAiCursor(target, false);
       update(
         'waiting_login',
         '需要登录：请在打开的 Chrome 窗口中用小红书 App 扫码（登录框右上角可切换短信登录），登录后流程会自动继续',
@@ -305,9 +320,13 @@ async function execute(payload) {
       throw new Error('点击发布后未检测到发布成功，请查看 Chrome 窗口中的提示');
     }
 
+    await setAiCursor(target, false);
     update('done', '发布成功，图文已发布到小红书 🎉');
     running = false;
   } catch (error) {
+    if (page) {
+      await setAiCursor(page, false);
+    }
     const message = error instanceof Error ? error.message : String(error);
     console.error('发布失败:', message);
     running = false;
