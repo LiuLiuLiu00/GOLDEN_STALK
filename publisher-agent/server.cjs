@@ -289,6 +289,44 @@ async function moveToViewportCenter(target, offsetX = 0, offsetY = 0) {
   }
 }
 
+async function clickTopicSuggestion(target, tag) {
+  const keyword = String(tag || '').replace(/^#/, '').trim();
+  if (!keyword) return false;
+  try {
+    const point = await target.evaluate((kw) => {
+      const editor = document.querySelector('.tiptap, #post-textarea, .ql-editor, [contenteditable="true"]');
+      const nodes = Array.from(document.querySelectorAll('body *'));
+      let best = null;
+      for (const el of nodes) {
+        if (!el || el === editor || (editor && (editor.contains(el) || el.contains(editor)))) continue;
+        if (el.children.length > 3) continue;
+        const rawText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!rawText) continue;
+        const text = rawText.replace(/^#+/, '');
+        if (!text.startsWith(kw)) continue;
+        if (rawText.length > 60) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 12 || rect.height < 12) continue;
+        if (rect.height > 88 || rect.width > 560) continue;
+        if (rect.left < 0 || rect.top < 0 || rect.left > window.innerWidth || rect.top > window.innerHeight) continue;
+        const style = getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
+        const area = rect.width * rect.height;
+        if (!best || area < best.area) {
+          best = { x: rect.left + Math.min(rect.width * 0.35, 80), y: rect.top + rect.height / 2, area };
+        }
+      }
+      return best;
+    }, keyword);
+    if (!point) return false;
+    await humanClickAt(target, point.x, point.y);
+    await target.waitForTimeout(450);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 async function clickPublish(target) {
   const host = target.locator('xhs-publish-btn').first();
   await host.waitFor({ state: 'attached', timeout: 15000 });
@@ -485,9 +523,12 @@ async function execute(payload) {
       }
       const normalized = tag.startsWith('#') ? tag : '#' + tag;
       await target.keyboard.type(' ' + normalized, { delay: 20 });
-      await target.waitForTimeout(700);
-      await target.keyboard.press('Space');
-      await target.waitForTimeout(400);
+      await target.waitForTimeout(900);
+      const picked = await clickTopicSuggestion(target, normalized);
+      if (!picked) {
+        await target.keyboard.press('Space');
+        await target.waitForTimeout(400);
+      }
     }
     await target.keyboard.press('Escape').catch(() => undefined);
     await target.waitForTimeout(1200);
@@ -495,6 +536,7 @@ async function execute(payload) {
     await target.waitForTimeout(1200);
     update('publishing', '图文已填好，自动点击「发布」按钮…');
     await clickPublish(target);
+    await setAiCursor(target, false);
     const publishDeadline = Date.now() + 60000;
     while (Date.now() < publishDeadline) {
       if (await isPublished(target)) {
@@ -624,8 +666,8 @@ const server = http.createServer(async (req, res) => {
     sendJson(res, 200, {
       ok: true,
       name: 'Golden Stalk Publisher Agent',
-      version: '2.1.0',
-      features: ['ai-cursor', 'human-mouse', 'nav-retry', 'stale-chrome-cleanup'],
+      version: '2.2.0',
+      features: ['ai-cursor', 'human-mouse', 'topic-click', 'nav-retry', 'stale-chrome-cleanup'],
       active: running,
       phase: job.phase,
     });
@@ -675,4 +717,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { listProfileProcessPids, closeStaleChrome, humanMove, humanClick, humanClickAt, moveToViewportCenter };
+module.exports = { listProfileProcessPids, closeStaleChrome, humanMove, humanClick, humanClickAt, moveToViewportCenter, clickTopicSuggestion };

@@ -14,11 +14,11 @@ const AI_CURSOR_INIT_SCRIPT = `(() => {
     ':host{all:initial;position:fixed;left:0;top:0;width:0;height:0;z-index:2147483646;pointer-events:none;}',
     '.gs-root{position:fixed;left:0;top:0;width:0;height:0;z-index:2147483646;pointer-events:none;opacity:0;transition:opacity .18s ease, transform .16s cubic-bezier(.22,.8,.26,1);will-change:transform,opacity;}',
     '.gs-root.gs-on{opacity:1;}',
-    '.gs-halo{position:absolute;left:-30px;top:-30px;width:64px;height:64px;border-radius:999px;background:radial-gradient(circle,rgba(255,214,120,.62) 0%,rgba(255,176,80,.32) 42%,rgba(255,176,80,0) 72%);animation:gs-pulse 1.8s ease-in-out infinite;}',
-    '.gs-arrow{position:absolute;left:-2px;top:-2px;width:40px;height:40px;filter:drop-shadow(0 0 4px rgba(255,232,170,.95)) drop-shadow(0 0 12px rgba(255,170,60,.75));transition:transform .12s ease;transform-origin:6px 4px;}',
+    '.gs-halo{position:absolute;left:-22px;top:-22px;width:48px;height:48px;border-radius:999px;background:radial-gradient(circle,rgba(255,214,120,.6) 0%,rgba(255,176,80,.3) 42%,rgba(255,176,80,0) 72%);animation:gs-pulse 1.8s ease-in-out infinite;}',
+    '.gs-arrow{position:absolute;left:-2px;top:-2px;width:30px;height:30px;filter:drop-shadow(0 0 3px rgba(255,232,170,.95)) drop-shadow(0 0 9px rgba(255,170,60,.75));transition:transform .12s ease;transform-origin:5px 3px;}',
     '.gs-root.gs-down .gs-arrow{transform:scale(.84);}',
-    '.gs-label{position:absolute;left:24px;top:34px;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(34,23,18,.92);color:#fff7e6;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.02em;white-space:nowrap;border:1px solid rgba(242,201,107,.65);box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 16px rgba(255,190,90,.5);}',
-    '.gs-dot{width:6px;height:6px;border-radius:999px;background:#ffd166;box-shadow:0 0 8px #ffc24a;animation:gs-blink 1.1s ease-in-out infinite;}',
+    '.gs-label{position:absolute;left:17px;top:25px;display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:rgba(34,23,18,.92);color:#fff7e6;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.02em;white-space:nowrap;border:1px solid rgba(242,201,107,.65);box-shadow:0 5px 14px rgba(0,0,0,.34),0 0 12px rgba(255,190,90,.45);}',
+    '.gs-dot{width:5px;height:5px;border-radius:999px;background:#ffd166;box-shadow:0 0 7px #ffc24a;animation:gs-blink 1.1s ease-in-out infinite;}',
     '@keyframes gs-pulse{0%,100%{transform:scale(.86);opacity:.8;}50%{transform:scale(1.14);opacity:1;}}',
     '@keyframes gs-blink{0%,100%{opacity:1;}50%{opacity:.35;}}'
   ].join('');
@@ -59,7 +59,7 @@ const AI_CURSOR_INIT_SCRIPT = `(() => {
       '<style>' + STYLE + '</style>' +
       '<div class="gs-root">' +
         '<div class="gs-halo"></div>' +
-        '<svg class="gs-arrow" viewBox="0 0 28 28" width="40" height="40" aria-hidden="true">' +
+        '<svg class="gs-arrow" viewBox="0 0 28 28" width="30" height="30" aria-hidden="true">' +
           '<defs><linearGradient id="gs-grad" x1="0" y1="0" x2="1" y2="1">' +
             '<stop offset="0" stop-color="#fff9ea"/><stop offset=".55" stop-color="#f3ca6d"/><stop offset="1" stop-color="#b5651d"/>' +
           '</linearGradient></defs>' +

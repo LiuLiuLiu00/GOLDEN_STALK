@@ -395,9 +395,12 @@ export class PublishDemoService {
         }
         const normalized = tag.startsWith('#') ? tag : `#${tag}`;
         await page.keyboard.type(` ${normalized}`, { delay: 20 });
-        await page.waitForTimeout(700);
-        await page.keyboard.press('Space');
-        await page.waitForTimeout(400);
+        await page.waitForTimeout(900);
+        const picked = await this.clickTopicSuggestion(page, normalized);
+        if (!picked) {
+          await page.keyboard.press('Space');
+          await page.waitForTimeout(400);
+        }
       }
       await page.keyboard.press('Escape').catch(() => undefined);
       await page.waitForTimeout(1200);
@@ -406,6 +409,7 @@ export class PublishDemoService {
         await page.waitForTimeout(1200);
         this.update('publishing', '图文已填好，自动点击「发布」按钮…');
         await this.clickPublish(page);
+        await this.setAiCursor(page, false);
         const publishDeadline = Date.now() + 60000;
         while (Date.now() < publishDeadline) {
           if (await this.isPublished(page)) {
@@ -431,6 +435,7 @@ export class PublishDemoService {
           if (this.confirmRequested) {
             this.update('publishing', '点击「发布」按钮，提交图文…');
             await this.clickPublish(page);
+            await this.setAiCursor(page, false);
             clickedByService = true;
             break;
           }
@@ -527,6 +532,61 @@ export class PublishDemoService {
     }
     const reason = lastError instanceof Error ? lastError.message : String(lastError ?? '');
     throw new Error(`无法打开小红书发布页，请检查本机网络或代理后重试：${reason}`);
+  }
+
+  private async clickTopicSuggestion(page: Page, tag: string): Promise<boolean> {
+    const keyword = String(tag || '').replace(/^#/, '').trim();
+    if (!keyword) return false;
+    try {
+      const point = await page.evaluate((kw: string) => {
+        const editor = document.querySelector(
+          '.tiptap, #post-textarea, .ql-editor, [contenteditable="true"]',
+        );
+        const nodes = Array.from(document.querySelectorAll('body *'));
+        let best: { x: number; y: number; area: number } | null = null;
+        for (const el of nodes) {
+          if (!el || el === editor || (editor && (editor.contains(el) || el.contains(editor)))) continue;
+          if (el.children.length > 3) continue;
+          const rawText = ((el as HTMLElement).textContent || '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (!rawText) continue;
+          const text = rawText.replace(/^#+/, '');
+          if (!text.startsWith(kw)) continue;
+          if (rawText.length > 60) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width < 12 || rect.height < 12) continue;
+          if (rect.height > 88 || rect.width > 560) continue;
+          if (
+            rect.left < 0 ||
+            rect.top < 0 ||
+            rect.left > window.innerWidth ||
+            rect.top > window.innerHeight
+          ) {
+            continue;
+          }
+          const style = getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
+            continue;
+          }
+          const area = rect.width * rect.height;
+          if (!best || area < best.area) {
+            best = {
+              x: rect.left + Math.min(rect.width * 0.35, 80),
+              y: rect.top + rect.height / 2,
+              area,
+            };
+          }
+        }
+        return best;
+      }, keyword);
+      if (!point) return false;
+      await humanClickAt(page, point.x, point.y);
+      await page.waitForTimeout(450);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private async clickPublish(page: Page): Promise<void> {
