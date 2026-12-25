@@ -11,6 +11,7 @@ import {
   type AnalyticsRangeDays,
 } from '@shared/api.interface';
 import AnalyticsCard from '@/components/admin/analytics/AnalyticsCard';
+import AnalyticsFunnelCard from '@/components/admin/analytics/AnalyticsFunnelCard';
 import AnalyticsLoadingSkeleton from '@/components/admin/analytics/AnalyticsLoadingSkeleton';
 import AnalyticsMetricSelector from '@/components/admin/analytics/AnalyticsMetricSelector';
 import AnalyticsProductsTable from '@/components/admin/analytics/AnalyticsProductsTable';
@@ -21,6 +22,7 @@ import {
   AnalyticsSurveyCard,
 } from '@/components/admin/analytics/AnalyticsRankCards';
 import AnalyticsRealtimeCard from '@/components/admin/analytics/AnalyticsRealtimeCard';
+import AnalyticsTopPagesTable from '@/components/admin/analytics/AnalyticsTopPagesTable';
 import AnalyticsTrendChart from '@/components/admin/analytics/AnalyticsTrendChart';
 import {
   formatRangeLabel,
@@ -119,6 +121,8 @@ const AdminAnalyticsPage: React.FC = () => {
             <AnalyticsRealtimeCard realtime={data.realtime} countries={data.countries} />
           </div>
 
+          <AnalyticsFunnelCard funnel={data.funnel} />
+
           <div id="analytics-detail" className="scroll-mt-20 space-y-5 lg:scroll-mt-6">
             <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
               <AnalyticsChannelsCard channels={data.channels} />
@@ -127,6 +131,13 @@ const AdminAnalyticsPage: React.FC = () => {
               <AnalyticsSurveyCard survey={data.survey} surveyTotal={data.surveyTotal} />
             </div>
             <div className="space-y-5">
+              <AnalyticsCard
+                title="Top pages"
+                hint="浏览量最高的页面"
+                contentClassName="p-2 sm:p-3"
+              >
+                <AnalyticsTopPagesTable rows={data.topPages} />
+              </AnalyticsCard>
               <AnalyticsCard
                 title="商品表现"
                 hint="浏览、加购与成交转化"
