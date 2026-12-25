@@ -120,7 +120,8 @@ async function scrollPageToBottom(page: Page): Promise<void> {
       // 内层编辑器滚动到底后，把编辑器盒子底部对齐到视口底部，保证看不到的正文下半部分与话题区可见
       if (editorBox) {
         try {
-          editorBox.scrollIntoView({ block: 'end', inline: 'nearest' });
+          // 居中显示编辑器盒子：底部有「存暂离开 / 发布」悬浮操作栏，对齐视口底部会被挡住
+          editorBox.scrollIntoView({ block: 'center', inline: 'nearest' });
         } catch {
           /* ignore */
         }
@@ -463,6 +464,8 @@ export class PublishDemoService {
           await page.keyboard.press('Space');
           await page.waitForTimeout(250);
         }
+        await scrollPageToBottom(page);
+        await page.waitForTimeout(200);
       }
       await page.keyboard.press('Escape').catch(() => undefined);
       await page.waitForTimeout(1200);
