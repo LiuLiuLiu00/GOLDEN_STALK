@@ -624,7 +624,8 @@ const server = http.createServer(async (req, res) => {
     sendJson(res, 200, {
       ok: true,
       name: 'Golden Stalk Publisher Agent',
-      version: '1.0.0',
+      version: '2.1.0',
+      features: ['ai-cursor', 'human-mouse', 'nav-retry', 'stale-chrome-cleanup'],
       active: running,
       phase: job.phase,
     });
