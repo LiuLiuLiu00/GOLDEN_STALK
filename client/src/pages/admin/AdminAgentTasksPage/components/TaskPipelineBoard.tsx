@@ -66,12 +66,17 @@ const StageCard: React.FC<StageCardProps> = ({ stage }) => {
   const StatusIcon = statusMeta.icon;
 
   return (
-    <div className="flex h-full min-w-0 flex-col rounded-xl border border-card-border bg-card p-4">
+    <div
+      className={cn(
+        'flex h-full min-w-0 flex-col rounded-xl border border-card-border bg-card p-4',
+        stage.status === 'running' ? 'pipeline-node-running' : '',
+      )}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
             className="flex size-7 shrink-0 items-center justify-center rounded-lg"
-            style={{ backgroundColor: statusMeta ? stage.accent + '1a' : undefined, color: stage.accent }}
+            style={{ backgroundColor: stage.accent + '1a', color: stage.accent }}
           >
             <Icon className="size-3.5" />
           </span>

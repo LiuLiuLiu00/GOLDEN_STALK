@@ -16,6 +16,11 @@ export interface TaskLog {
   text: string;
 }
 
+export interface StageLog {
+  time: string;
+  text: string;
+}
+
 export interface AgentTask {
   id: string;
   name: string;
@@ -27,6 +32,8 @@ export interface AgentTask {
   progress: number;
   stages: TaskStage[];
   logs: TaskLog[];
+  /** 各阶段动态生成的步骤日志（数据采集 / 选题分析 / 图文创作 / 审核发布） */
+  stageLogs?: Record<StageKey, StageLog[]>;
   createdAt: string;
   draftId?: string;
   /** 对应的预制图文 id，生成草稿时沿用其文案与图片 */
@@ -102,6 +109,145 @@ const stagesForProgress = (progress: number): TaskStage[] =>
       status: progress >= STAGE_THRESHOLDS.analyze ? ('running' as StageStatus) : ('pending' as StageStatus),
     };
   });
+
+type StageLogMap = Record<StageKey, StageLog[]>;
+
+const STAGE_LOG_THRESHOLDS: Record<'collect' | 'analyze' | 'create', number[]> = {
+  collect: [1, 8, 16, 25],
+  analyze: [25, 35, 45, 55],
+  create: [55, 68, 82, 100],
+};
+
+const emptyStageLogs = (): StageLogMap => ({
+  collect: [],
+  analyze: [],
+  create: [],
+  publish: [],
+});
+
+const hashSeed = (text: string): number => {
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+};
+
+const makeRng = (seed: number): (() => number) => {
+  let state = seed || 1;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+};
+
+const randInt = (rng: () => number, min: number, max: number): number =>
+  Math.floor(rng() * (max - min + 1)) + min;
+
+const KEYWORD_POOL = [
+  '新中式家居',
+  '玄关挂画',
+  '非遗手作',
+  '原木风',
+  '麦秆画',
+  '送礼推荐',
+  '家居软装',
+  '东方美学',
+];
+
+const buildStagePlans = (task: AgentTask): Record<StageKey, string[]> => {
+  const rng = makeRng(hashSeed(task.id + '|' + task.name));
+  const fetched = randInt(rng, 86, 168);
+  const picked = randInt(rng, 20, 42);
+  const keyword = KEYWORD_POOL[randInt(rng, 0, KEYWORD_POOL.length - 1)];
+  const probability = randInt(rng, 62, 93);
+  const bodyLength = randInt(rng, 260, 520);
+  const coverCount = 3 + randInt(rng, 0, 2);
+  return {
+    collect: [
+      '采集热门内容',
+      `抓取 ${fetched} 条笔记线索`,
+      `筛选出 ${picked} 条高互动样本`,
+      '请求完成',
+    ],
+    analyze: [
+      '加载选题模型',
+      `识别爆款关键词：${keyword}`,
+      `计算互动概率 ${probability}%`,
+      '生成分析报告',
+    ],
+    create: [
+      '生成标题',
+      `撰写正文段落（${bodyLength} 字）`,
+      `匹配封面与配图 ${coverCount} 张`,
+      '输出图文草稿',
+    ],
+    publish: ['检查内容安全', '校验发布状态', '等待发布队列', '发布结果确认'],
+  };
+};
+
+const secondsFromTime = (value: string): number => {
+  const match = /^(\d{1,2}):(\d{2}):(\d{2})$/.exec(String(value || '').trim());
+  if (!match) return 9 * 3600 + 30 * 60;
+  return Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+};
+
+const timeFromSeconds = (value: number): string => {
+  const seconds = ((value % 86400) + 86400) % 86400;
+  const hh = String(Math.floor(seconds / 3600)).padStart(2, '0');
+  const mm = String(Math.floor(seconds / 60) % 60).padStart(2, '0');
+  const ss = String(seconds % 60).padStart(2, '0');
+  return hh + ':' + mm + ':' + ss;
+};
+
+const hydrateStageLogs = (task: AgentTask): AgentTask => {
+  const plans = buildStagePlans(task);
+  const base = task.logs.length ? secondsFromTime(task.logs[0].time) : 9 * 3600 + 30 * 60;
+  const block = emptyStageLogs();
+  let cursor = 0;
+  (['collect', 'analyze', 'create'] as const).forEach((key) => {
+    const thresholds = STAGE_LOG_THRESHOLDS[key];
+    for (let index = 0; index < thresholds.length; index += 1) {
+      if (thresholds[index] <= task.progress) {
+        block[key].push({ time: timeFromSeconds(base + cursor * 11), text: plans[key][index] });
+        cursor += 1;
+      }
+    }
+  });
+  return { ...task, stageLogs: block };
+};
+
+const appendStageSteps = (task: AgentTask, from: number, to: number): StageLogMap => {
+  const current = task.stageLogs ?? emptyStageLogs();
+  const plans = buildStagePlans(task);
+  const next: StageLogMap = {
+    collect: [...current.collect],
+    analyze: [...current.analyze],
+    create: [...current.create],
+    publish: [...current.publish],
+  };
+  (['collect', 'analyze', 'create'] as const).forEach((key) => {
+    const thresholds = STAGE_LOG_THRESHOLDS[key];
+    for (let index = 0; index < thresholds.length; index += 1) {
+      const threshold = thresholds[index];
+      if (from < threshold && to >= threshold && next[key].length <= index) {
+        next[key].push({ time: nowTime(), text: plans[key][index] });
+      }
+    }
+  });
+  return next;
+};
+
+const appendPublishSteps = (task: AgentTask, count: number): StageLogMap => {
+  const current = task.stageLogs ?? emptyStageLogs();
+  const plans = buildStagePlans(task);
+  const next: StageLogMap = { ...current, publish: [...current.publish] };
+  for (let index = next.publish.length; index < Math.min(4, count); index += 1) {
+    next.publish.push({ time: nowTime(), text: plans.publish[index] });
+  }
+  return next;
+};
 
 type DraftTemplate = Pick<AgentDraft, 'title' | 'body' | 'tags' | 'images' | 'platform'>;
 
@@ -277,6 +423,8 @@ const initialTasks: AgentTask[] = [
   },
 ];
 
+const seededInitialTasks: AgentTask[] = initialTasks.map(hydrateStageLogs);
+
 const initialDrafts: AgentDraft[] = [
   {
     id: 'draft-101',
@@ -368,7 +516,7 @@ const initialDrafts: AgentDraft[] = [
 ];
 
 let state: AgentDemoState = {
-  tasks: initialTasks,
+  tasks: seededInitialTasks,
   drafts: initialDrafts,
 };
 
@@ -437,6 +585,7 @@ const tickTask = (taskId: string): void => {
 
   const nextProgress = Math.min(100, task.progress + 7);
   const logs = [...task.logs];
+  const stageLogs = appendStageSteps(task, task.progress, nextProgress);
 
   if (task.progress < STAGE_THRESHOLDS.collect && nextProgress >= STAGE_THRESHOLDS.collect) {
     logs.push({ time: nowTime(), text: '数据采集完成：已汇总 30+ 条高互动内容线索' });
@@ -457,6 +606,7 @@ const tickTask = (taskId: string): void => {
       progress: 100,
       stages: stagesForProgress(100),
       logs: finishLogs,
+      stageLogs,
       draftId: draft.id,
     });
     emit({ tasks, drafts: [draft, ...state.drafts] });
@@ -470,6 +620,7 @@ const tickTask = (taskId: string): void => {
     progress: nextProgress,
     stages: stagesForProgress(nextProgress),
     logs,
+    stageLogs,
   });
   emit({ tasks, drafts: state.drafts });
 };
@@ -491,6 +642,7 @@ export const startTask = (taskId: string): void => {
     : isRetry
       ? appendLog(task, '人工重新启动任务')
       : appendLog(task, '人工启动任务，智能体团队开始执行');
+  const stageLogs = isRetry ? emptyStageLogs() : task.stageLogs ?? emptyStageLogs();
 
   emit({
     tasks: patchTask(taskId, {
@@ -498,6 +650,7 @@ export const startTask = (taskId: string): void => {
       progress,
       stages,
       logs,
+      stageLogs,
     }),
     drafts: state.drafts,
   });
@@ -552,6 +705,7 @@ export const createTask = (input: {
     ],
     createdAt: '刚刚',
     presetId: preset.id,
+    stageLogs: emptyStageLogs(),
   };
   emit({ tasks: [task, ...state.tasks], drafts: state.drafts });
   return id;
@@ -569,6 +723,7 @@ export const approveDraft = (draftId: string): void => {
     return {
       ...task,
       logs: appendLog(task, '图文审核通过，等待发布'),
+      stageLogs: appendPublishSteps(task, 2),
     };
   });
   emit({
@@ -656,6 +811,7 @@ export const publishDraft = (draftId: string): void => {
         stage.key === 'publish' ? { ...stage, status: 'done' as StageStatus } : stage,
       ),
       logs: appendLog(task, `已发布至${draft.platform}`),
+      stageLogs: appendPublishSteps(task, 4),
     };
   });
   emit({

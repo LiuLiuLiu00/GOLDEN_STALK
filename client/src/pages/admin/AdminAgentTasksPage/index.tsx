@@ -1,13 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Bot,
-  CheckCircle2,
-  FileCheck2,
-  Loader2,
-  PauseCircle,
-  Plus,
-} from 'lucide-react';
+import { FileCheck2, PauseCircle, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
@@ -40,8 +33,6 @@ const AdminAgentTasksPage: React.FC = () => {
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
 
   const pendingReviewCount = drafts.filter((draft) => draft.status === 'pending').length;
-  const runningCount = tasks.filter((task) => task.status === 'running').length;
-  const doneCount = tasks.filter((task) => task.status === 'done').length;
 
   const filteredTasks = useMemo(
     () => (filter === 'all' ? tasks : tasks.filter((task) => task.status === filter)),
@@ -52,35 +43,6 @@ const AdminAgentTasksPage: React.FC = () => {
     tasks.find((task) => task.id === selectedTaskId) ??
     tasks.find((task) => task.status === 'running') ??
     tasks[0];
-
-  const statCards = [
-    {
-      label: '任务总数',
-      value: tasks.length,
-      icon: Bot,
-      tone: 'text-foreground',
-    },
-    {
-      label: '执行中',
-      value: runningCount,
-      icon: Loader2,
-      tone: 'text-amber-600',
-      spin: runningCount > 0,
-    },
-    {
-      label: '已完成',
-      value: doneCount,
-      icon: CheckCircle2,
-      tone: 'text-emerald-600',
-    },
-    {
-      label: '待人工审核',
-      value: pendingReviewCount,
-      icon: FileCheck2,
-      tone: 'text-wheat-deep',
-      highlight: pendingReviewCount > 0,
-    },
-  ];
 
   return (
     <div className="space-y-6">
@@ -123,58 +85,44 @@ const AdminAgentTasksPage: React.FC = () => {
         </section>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {statCards.map((card) => (
-          <div
-            key={card.label}
-            className={cn(
-              'rounded-xl border bg-card px-4 py-4',
-              card.highlight ? 'border-wheat-deep/40' : 'border-card-border',
-            )}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] text-muted-foreground">{card.label}</span>
-              <card.icon className={cn('size-4', card.tone, card.spin ? 'animate-spin' : '')} />
-            </div>
-            <p className="tnum mt-2 text-2xl font-medium leading-none text-foreground">
-              {card.value}
-            </p>
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-lg font-medium text-foreground">任务记录</h2>
+            <span className="tnum text-[11px] text-muted-foreground">共 {tasks.length} 条</span>
           </div>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1.5">
-        {FILTERS.map((item) => {
-          const count =
-            item.value === 'all'
-              ? tasks.length
-              : tasks.filter((task) => task.status === item.value).length;
-          return (
-            <button
-              key={item.value}
-              type="button"
-              onClick={() => setFilter(item.value)}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-[12px] transition-colors',
-                filter === item.value
-                  ? 'border-wheat-deep/50 bg-wheat/20 font-medium text-wheat-deep'
-                  : 'border-card-border bg-card text-muted-foreground hover:bg-muted/40',
-              )}
-            >
-              {item.label}
-              <span className="tnum text-[11px] opacity-70">{count}</span>
-            </button>
-          );
-        })}
-      </div>
-
+          <div className="flex flex-wrap items-center gap-1.5">
+            {FILTERS.map((item) => {
+              const count =
+                item.value === 'all'
+                  ? tasks.length
+                  : tasks.filter((task) => task.status === item.value).length;
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setFilter(item.value)}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[12px] transition-colors',
+                    filter === item.value
+                      ? 'border-wheat-deep/50 bg-wheat/20 font-medium text-wheat-deep'
+                      : 'border-card-border bg-card text-muted-foreground hover:bg-muted/40',
+                  )}
+                >
+                  {item.label}
+                  <span className="tnum text-[11px] opacity-70">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       {filteredTasks.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-card-border bg-card/60 py-16 text-center">
           <PauseCircle className="size-6 text-muted-foreground" />
           <p className="text-[13px] text-muted-foreground">这个状态下暂时没有任务</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {filteredTasks.map((task) => (
             <TaskCard
               key={task.id}
@@ -186,6 +134,7 @@ const AdminAgentTasksPage: React.FC = () => {
           ))}
         </div>
       )}
+      </section>
 
       <NewTaskDialog open={newDialogOpen} onOpenChange={setNewDialogOpen} />
       <TaskLogDialog task={logTask} onOpenChange={(open) => !open && setLogTask(null)} />

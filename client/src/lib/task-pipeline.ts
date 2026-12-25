@@ -38,66 +38,14 @@ export interface TaskPipeline {
   overall: PipelineOverall;
 }
 
-const STAGE_DEFS: Array<{
-  key: PipelineStageKey;
-  label: string;
-  accent: string;
-  steps: string[];
-}> = [
-  {
-    key: 'collect',
-    label: '数据采集',
-    accent: '#8c422c',
-    steps: ['采集热门内容', '抓取 128 条', '筛选高互动样本', '请求完成'],
-  },
-  {
-    key: 'analyze',
-    label: '选题分析',
-    accent: '#a85a26',
-    steps: ['加载选题模型', '识别爆款关键词', '计算互动概率', '生成分析报告'],
-  },
-  {
-    key: 'create',
-    label: '图文创作',
-    accent: '#c08a3e',
-    steps: ['生成标题', '撰写正文段落', '匹配封面素材', '输出图文草稿'],
-  },
-  {
-    key: 'publish',
-    label: '审核发布',
-    accent: '#6f7a52',
-    steps: ['检查内容安全', '校验发布状态', '等待发布队列', '发布结果确认'],
-  },
+const STAGE_META: Array<{ key: PipelineStageKey; label: string; accent: string }> = [
+  { key: 'collect', label: '数据采集', accent: '#8c422c' },
+  { key: 'analyze', label: '选题分析', accent: '#a85a26' },
+  { key: 'create', label: '图文创作', accent: '#c08a3e' },
+  { key: 'publish', label: '审核发布', accent: '#6f7a52' },
 ];
 
-const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
-
-const parseBaseSeconds = (task: AgentTask): number => {
-  for (const log of task.logs) {
-    const match = /^(\d{2}):(\d{2}):(\d{2})$/.exec(log.time.trim());
-    if (match) {
-      return Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
-    }
-  }
-  return 9 * 3600 + 32 * 60;
-};
-
-const formatSeconds = (value: number): string => {
-  const seconds = ((value % 86400) + 86400) % 86400;
-  const hh = String(Math.floor(seconds / 3600)).padStart(2, '0');
-  const mm = String(Math.floor(seconds / 60) % 60).padStart(2, '0');
-  const ss = String(seconds % 60).padStart(2, '0');
-  return hh + ':' + mm + ':' + ss;
-};
-
-const stageRatio = (task: AgentTask, key: PipelineStageKey): number => {
-  const progress = task.progress;
-  if (key === 'collect') return clamp01(progress / 25);
-  if (key === 'analyze') return clamp01((progress - 25) / 30);
-  if (key === 'create') return clamp01((progress - 55) / 45);
-  const publishStatus = task.stages.find((stage) => stage.key === 'publish')?.status;
-  return publishStatus === 'done' ? 1 : 0;
-};
+const STEP_TOTAL = 4;
 
 const overallMeta: Record<
   PipelineOverallStatus,
@@ -116,14 +64,10 @@ const overallMeta: Record<
 };
 
 export const buildTaskPipeline = (task: AgentTask): TaskPipeline => {
-  const baseSeconds = parseBaseSeconds(task);
   let firstIncompleteMarked = false;
 
-  const stages: PipelineStage[] = STAGE_DEFS.map((def, stageIndex) => {
-    const rawStatus = task.stages.find((stage) => stage.key === def.key)?.status ?? 'pending';
-    const ratio = stageRatio(task, def.key);
-    let doneCount = Math.round(ratio * 4);
-
+  const stages: PipelineStage[] = STAGE_META.map((meta) => {
+    const rawStatus = task.stages.find((stage) => stage.key === meta.key)?.status ?? 'pending';
     let status: PipelineStageStatus = rawStatus;
     if (task.status === 'failed' && rawStatus !== 'done') {
       const isFirstIncomplete = !firstIncompleteMarked;
@@ -133,39 +77,51 @@ export const buildTaskPipeline = (task: AgentTask): TaskPipeline => {
       status = isFirstIncomplete ? 'failed' : 'pending';
     }
 
-    if (status === 'done') {
-      doneCount = 4;
+    const logs = task.stageLogs?.[meta.key] ?? [];
+    const doneCount = Math.min(logs.length, STEP_TOTAL);
+    const percent = Math.round((doneCount / STEP_TOTAL) * 100);
+
+    const steps: PipelineStep[] = logs.slice(0, STEP_TOTAL).map((log) => ({
+      label: log.text,
+      time: log.time,
+      done: true,
+      active: false,
+      failed: false,
+    }));
+
+    if (status === 'running') {
+      steps.push({
+        label: '正在执行中…',
+        time: '--:--',
+        done: false,
+        active: true,
+        failed: false,
+      });
     } else if (status === 'failed') {
-      doneCount = Math.min(doneCount, 1);
-    } else if (status === 'running') {
-      doneCount = Math.max(1, Math.min(3, doneCount));
-    } else {
-      doneCount = 0;
+      steps.push({
+        label: '执行中断，请查看日志',
+        time: '--:--',
+        done: false,
+        active: false,
+        failed: true,
+      });
+    } else if (status === 'pending' && steps.length === 0) {
+      steps.push({
+        label: '等待该环节执行',
+        time: '--:--',
+        done: false,
+        active: false,
+        failed: false,
+      });
     }
 
-    const percent = doneCount * 25;
-
-    const steps: PipelineStep[] = def.steps.map((label, stepIndex) => {
-      const stepTime = formatSeconds(baseSeconds + (stageIndex * 4 + stepIndex) * 11 + stageIndex * 9);
-      const done = stepIndex < doneCount;
-      const failed = status === 'failed' && stepIndex === 0;
-      const active = status === 'running' && stepIndex === doneCount;
-      return {
-        label,
-        time: done || active || failed ? stepTime : '--:--',
-        done,
-        active,
-        failed,
-      };
-    });
-
     return {
-      key: def.key,
-      label: def.label,
-      accent: def.accent,
+      key: meta.key,
+      label: meta.label,
+      accent: meta.accent,
       percent,
       doneCount,
-      totalCount: 4,
+      totalCount: STEP_TOTAL,
       status,
       steps,
     };
