@@ -4,9 +4,11 @@ import {
   Injectable,
   Logger,
 } from '@nestjs/common';
-import { existsSync } from 'fs';
-import { join, resolve } from 'path';
-import { chromium, type BrowserContext, type Page } from 'playwright-core';
+import { execFileSync } from 'child_process';
+import { existsSync, rmSync } from 'fs';
+import { basename, join, resolve } from 'path';
+import { chromium, type BrowserContext, type Locator, type Page } from 'playwright-core';
+import { AI_CURSOR_INIT_SCRIPT } from './ai-cursor';
 import type { StartPublishDemoDto } from './publish-demo.dto';
 
 export type PublishDemoPhase =
@@ -48,6 +50,101 @@ const nowTime = (): string =>
     minute: '2-digit',
     second: '2-digit',
   });
+
+const randomBetween = (min: number, max: number): number => min + Math.random() * (max - min);
+
+async function humanMove(page: Page, x: number, y: number): Promise<void> {
+  const steps = 14 + Math.floor(Math.random() * 12);
+  await page.mouse.move(x, y, { steps });
+  await page.waitForTimeout(randomBetween(120, 260));
+}
+
+async function humanClickAt(page: Page, x: number, y: number): Promise<void> {
+  await humanMove(page, x, y);
+  await page.mouse.down();
+  await page.waitForTimeout(randomBetween(45, 95));
+  await page.mouse.up();
+  await page.waitForTimeout(randomBetween(180, 360));
+}
+
+async function humanClick(page: Page, locator: Locator): Promise<void> {
+  await locator.scrollIntoViewIfNeeded().catch(() => undefined);
+  await page.waitForTimeout(randomBetween(160, 320));
+  const box = await locator.boundingBox();
+  if (!box) {
+    throw new Error('目标元素不可见，无法点击');
+  }
+  const x = box.x + box.width * randomBetween(0.35, 0.65);
+  const y = box.y + box.height * randomBetween(0.35, 0.65);
+  await humanClickAt(page, x, y);
+}
+
+async function moveToViewportCenter(page: Page, offsetX = 0, offsetY = 0): Promise<void> {
+  try {
+    const size = await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+    await humanMove(page, size.width * 0.5 + offsetX, size.height * 0.45 + offsetY);
+  } catch {
+    /* ignore */
+  }
+}
+
+function listProfileProcessPids(profileDir: string): number[] {
+  try {
+    const output = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' });
+    const pids: number[] = [];
+    for (const rawLine of String(output).split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line.includes('--user-data-dir=')) continue;
+      if (!line.includes(profileDir) && !line.includes(basename(profileDir))) continue;
+      const match = line.match(/^(\d+)\s+/);
+      if (!match) continue;
+      const pid = Number(match[1]);
+      if (!pid || pid === process.pid || pid === process.ppid) continue;
+      pids.push(pid);
+    }
+    return Array.from(new Set(pids));
+  } catch {
+    return [];
+  }
+}
+
+function cleanupProfileLocks(profileDir: string): void {
+  for (const name of ['SingletonLock', 'SingletonCookie', 'SingletonSocket']) {
+    try {
+      rmSync(join(profileDir, name), { force: true });
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+async function closeStaleChrome(profileDir: string): Promise<void> {
+  const pids = listProfileProcessPids(profileDir);
+  if (!pids.length) {
+    cleanupProfileLocks(profileDir);
+    return;
+  }
+  for (const pid of pids) {
+    try {
+      process.kill(pid, 'SIGTERM');
+    } catch {
+      /* ignore */
+    }
+  }
+  await new Promise((resolvePromise) => setTimeout(resolvePromise, 1200));
+  const rest = listProfileProcessPids(profileDir);
+  for (const pid of rest) {
+    try {
+      process.kill(pid, 'SIGKILL');
+    } catch {
+      /* ignore */
+    }
+  }
+  if (rest.length) {
+    await new Promise((resolvePromise) => setTimeout(resolvePromise, 500));
+  }
+  cleanupProfileLocks(profileDir);
+}
 
 @Injectable()
 export class PublishDemoService {
@@ -161,6 +258,7 @@ export class PublishDemoService {
   private async execute(dto: StartPublishDemoDto, files: string[]): Promise<void> {
     const profileDir = join(process.cwd(), 'logs', 'xhs-demo-profile');
     try {
+      await closeStaleChrome(profileDir);
       this.context = await chromium.launchPersistentContext(profileDir, {
         executablePath: CHROME_PATH,
         headless: false,
@@ -172,8 +270,10 @@ export class PublishDemoService {
           '--no-default-browser-check',
           '--disable-blink-features=AutomationControlled',
           '--window-size=1440,960',
+          ...(process.env.GS_USE_PROXY ? [] : ['--no-proxy-server']),
         ],
       });
+      await this.context.addInitScript({ content: AI_CURSOR_INIT_SCRIPT });
       this.context.on('close', () => {
         if (!this.closingByService && this.running) {
           this.running = false;
@@ -190,8 +290,9 @@ export class PublishDemoService {
       });
 
       this.update('opening', '打开小红书创作服务平台发布页…');
-      await page.goto(PUBLISH_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await this.gotoWithRetry(page, PUBLISH_URL);
       await page.waitForTimeout(2500);
+      await moveToViewportCenter(page);
 
       if (await this.isLoginPage(page)) {
         const qrSwitch = page.locator('.login-box-container img, .sso-login-wrapper img').first();
@@ -199,6 +300,7 @@ export class PublishDemoService {
           await qrSwitch.click({ timeout: 3000 }).catch(() => undefined);
           await page.waitForTimeout(800);
         }
+        await this.setAiCursor(page, false);
         this.update(
           'waiting_login',
           '需要登录：请在弹出的 Chrome 窗口中用小红书 App 扫码（登录框右上角可切换短信登录），登录后流程会自动继续',
@@ -214,18 +316,36 @@ export class PublishDemoService {
           throw new Error('等待登录超时（5 分钟），请在窗口中完成登录后重试');
         }
         this.update('opening', '登录成功，进入图文发布页…');
-        await page.goto(PUBLISH_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+        await this.gotoWithRetry(page, PUBLISH_URL);
         await page.waitForTimeout(2500);
       }
 
-      await page.evaluate(
-        "(() => { const tabs = Array.from(document.querySelectorAll('.creator-tab')); const tab = tabs.find((item) => (item.innerText || '').includes('上传图文') && item.getBoundingClientRect().left > 0); if (tab) tab.click(); })()",
-      );
-      await page.waitForTimeout(2000);
+      await moveToViewportCenter(page, -40, -30);
+      const uploadTabPoint = await page.evaluate(() => {
+        const tabs = Array.from(document.querySelectorAll('.creator-tab'));
+        const tab = tabs.find(
+          (item) =>
+            ((item as HTMLElement).innerText || '').includes('上传图文') &&
+            item.getBoundingClientRect().left > 0,
+        );
+        if (!tab) return null;
+        const rect = tab.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      });
+      if (uploadTabPoint) {
+        await humanClickAt(page, uploadTabPoint.x, uploadTabPoint.y);
+      } else {
+        await page.evaluate(
+          "(() => { const tabs = Array.from(document.querySelectorAll('.creator-tab')); const tab = tabs.find((item) => (item.innerText || '').includes('上传图文') && item.getBoundingClientRect().left > 0); if (tab) tab.click(); })()",
+        );
+      }
+      await page.waitForTimeout(1800);
 
       this.update('uploading', `上传图文素材（${files.length} 张图片）…`);
       const fileInput = page.locator('input[type="file"][accept*="jpg"]').first();
       await fileInput.waitFor({ state: 'attached', timeout: 30000 });
+      await moveToViewportCenter(page, 20, -70);
+      await page.waitForTimeout(250);
       await fileInput.setInputFiles(files);
       await page.waitForTimeout(5000);
 
@@ -234,7 +354,7 @@ export class PublishDemoService {
         (await knowButton.count().catch(() => 0)) > 0 &&
         (await knowButton.isVisible().catch(() => false))
       ) {
-        await knowButton.click({ timeout: 3000 }).catch(() => undefined);
+        await humanClick(page, knowButton).catch(() => undefined);
         await page.waitForTimeout(600);
       }
 
@@ -247,8 +367,12 @@ export class PublishDemoService {
 
       this.update('filling', '填写标题与正文…');
       const title = Array.from(dto.title.trim()).slice(0, 20).join('');
-      await titleInput.click();
-      await titleInput.fill(title);
+      await humanClick(page, titleInput);
+      await page
+        .keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
+        .catch(() => undefined);
+      await page.waitForTimeout(150);
+      await page.keyboard.type(title, { delay: randomBetween(55, 95) });
       await page.waitForTimeout(600);
 
       const editor = page
@@ -259,8 +383,8 @@ export class PublishDemoService {
       } catch {
         throw new Error('未找到正文输入框：页面结构可能已变化');
       }
-      await editor.click();
-      await page.keyboard.type(dto.body.trim(), { delay: 8 });
+      await humanClick(page, editor);
+      await page.keyboard.type(dto.body.trim(), { delay: 10 });
       await page.waitForTimeout(600);
 
       // 话题需要逐个输入，等推荐列表出现后按空格确认，才能转成正式的话题标签
@@ -329,9 +453,13 @@ export class PublishDemoService {
         }
       }
 
+      await this.setAiCursor(page, false);
       this.update('done', '发布成功，图文已发布到小红书 🎉');
       this.running = false;
     } catch (error) {
+      if (this.page) {
+        await this.setAiCursor(this.page, false);
+      }
       const message = error instanceof Error ? error.message : String(error);
       this.logger.error(`[publish-demo] 失败: ${message}`);
       this.running = false;
@@ -367,14 +495,56 @@ export class PublishDemoService {
     }
   }
 
+  private async setAiCursor(page: Page, active: boolean): Promise<void> {
+    try {
+      await page.evaluate((flag: boolean) => {
+        const api = (
+          window as unknown as { __gsAiCursor?: { setActive: (value: boolean) => void } }
+        ).__gsAiCursor;
+        if (api) api.setActive(flag);
+      }, active);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  private async gotoWithRetry(page: Page, url: string): Promise<void> {
+    let lastError: unknown = null;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+        return;
+      } catch (error) {
+        lastError = error;
+        this.logger.warn(`[publish-demo] 打开页面失败（第 ${attempt}/3 次）`);
+        if (attempt < 3) {
+          this.update('opening', `页面打开失败，正在重试（${attempt}/3）…`);
+          await page.waitForTimeout(1200 * attempt).catch(() => undefined);
+          await page.goto('about:blank', { timeout: 10000 }).catch(() => undefined);
+          await page.waitForTimeout(400).catch(() => undefined);
+        }
+      }
+    }
+    const reason = lastError instanceof Error ? lastError.message : String(lastError ?? '');
+    throw new Error(`无法打开小红书发布页，请检查本机网络或代理后重试：${reason}`);
+  }
+
   private async clickPublish(page: Page): Promise<void> {
     // 发布按钮位于 closed shadow DOM 的 <xhs-publish-btn> 组件内，只能按组件区域坐标点击
     const host = page.locator('xhs-publish-btn').first();
     await host.waitFor({ state: 'attached', timeout: 15000 });
+    await host.scrollIntoViewIfNeeded().catch(() => undefined);
     const box = await host.boundingBox();
     if (!box) {
       throw new Error('未找到发布按钮区域（可能页面结构已变化）');
     }
-    await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.45);
+    const x = box.x + box.width * 0.6;
+    const y = box.y + box.height * 0.45;
+    await humanMove(page, x, y);
+    await page.waitForTimeout(450);
+    await page.mouse.down();
+    await page.waitForTimeout(randomBetween(55, 110));
+    await page.mouse.up();
+    await page.waitForTimeout(250);
   }
 }
