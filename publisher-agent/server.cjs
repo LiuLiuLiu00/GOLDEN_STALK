@@ -6,6 +6,7 @@ const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
 const os = require('os');
+const { execFileSync } = require('child_process');
 const { chromium } = require('playwright-core');
 const { AI_CURSOR_INIT_SCRIPT } = require('./ai-cursor.cjs');
 
@@ -29,6 +30,83 @@ function detectChrome() {
 }
 
 const chromePath = detectChrome();
+
+function listProfileProcessPids() {
+  try {
+    const output =
+      process.platform === 'win32'
+        ? execFileSync(
+            'powershell.exe',
+            [
+              '-NoProfile',
+              '-Command',
+              'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)" }',
+            ],
+            { encoding: 'utf8', windowsHide: true },
+          )
+        : execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' });
+    const marker = '--user-data-dir=' + PROFILE_DIR;
+    const profileBase = path.basename(PROFILE_DIR);
+    const pids = [];
+    for (const rawLine of String(output).split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line.includes('--user-data-dir=')) continue;
+      const matchesProfile =
+        line.includes(marker) ||
+        line.includes(PROFILE_DIR) ||
+        (profileBase && line.includes(profileBase));
+      if (!matchesProfile) continue;
+      const match = line.match(/^(\d+)\s+/);
+      if (!match) continue;
+      const pid = Number(match[1]);
+      if (!pid || pid === process.pid || pid === process.ppid) continue;
+      pids.push(pid);
+    }
+    return Array.from(new Set(pids));
+  } catch (e) {
+    return [];
+  }
+}
+
+function cleanupProfileLocks() {
+  for (const name of ['SingletonLock', 'SingletonCookie', 'SingletonSocket']) {
+    try {
+      fs.rmSync(path.join(PROFILE_DIR, name), { force: true });
+    } catch (e) {
+      /* ignore */
+    }
+  }
+}
+
+async function closeStaleChrome() {
+  const pids = listProfileProcessPids();
+  if (!pids.length) {
+    cleanupProfileLocks();
+    return false;
+  }
+  console.log('[准备] 检测到占用登录资料目录的 Chrome（pid=' + pids.join(',') + '），先关闭再启动…');
+  for (const pid of pids) {
+    try {
+      process.kill(pid, 'SIGTERM');
+    } catch (e) {
+      /* ignore */
+    }
+  }
+  await new Promise((resolve) => setTimeout(resolve, 1200));
+  const rest = listProfileProcessPids();
+  for (const pid of rest) {
+    try {
+      process.kill(pid, 'SIGKILL');
+    } catch (e) {
+      /* ignore */
+    }
+  }
+  if (rest.length) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  cleanupProfileLocks();
+  return true;
+}
 
 const ALLOWED_ORIGIN_RES = [
   /^https:\/\/golden-stalk[a-z0-9-]*\.vercel\.app$/i,
@@ -191,7 +269,8 @@ async function execute(payload) {
     const files = await downloadImages(payload.images);
 
     update('launching', '正在启动 Google Chrome…');
-    context = await chromium.launchPersistentContext(PROFILE_DIR, {
+    await closeStaleChrome();
+    const launchOptions = {
       executablePath: chromePath,
       headless: false,
       viewport: null,
@@ -203,7 +282,24 @@ async function execute(payload) {
         '--disable-blink-features=AutomationControlled',
         '--window-size=1440,960',
       ],
-    });
+    };
+    let launchError = null;
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      try {
+        context = await chromium.launchPersistentContext(PROFILE_DIR, launchOptions);
+        launchError = null;
+        break;
+      } catch (error) {
+        launchError = error;
+        if (attempt < 2) {
+          await closeStaleChrome();
+          await new Promise((resolve) => setTimeout(resolve, 800));
+        }
+      }
+    }
+    if (launchError) {
+      throw launchError;
+    }
     await context.addInitScript({ content: AI_CURSOR_INIT_SCRIPT });
     context.on('close', () => {
       if (!closingByService && running) {
@@ -479,9 +575,13 @@ server.on('error', (error) => {
   process.exit(1);
 });
 
-server.listen(PORT, HOST, () => {
-  console.log('Golden Stalk 本机发布助手已启动: http://' + HOST + ':' + PORT);
-  console.log('Chrome: ' + (chromePath || '未找到（请安装 Google Chrome 或设置 GS_CHROME_PATH）'));
-  console.log('登录资料目录: ' + PROFILE_DIR);
-  console.log('保持此窗口开启；首次发布需要在弹出的 Chrome 中扫码登录小红书。');
-});
+if (require.main === module) {
+  server.listen(PORT, HOST, () => {
+    console.log('Golden Stalk 本机发布助手已启动: http://' + HOST + ':' + PORT);
+    console.log('Chrome: ' + (chromePath || '未找到（请安装 Google Chrome 或设置 GS_CHROME_PATH）'));
+    console.log('登录资料目录: ' + PROFILE_DIR);
+    console.log('保持此窗口开启；首次发布需要在弹出的 Chrome 中扫码登录小红书。');
+  });
+}
+
+module.exports = { listProfileProcessPids, closeStaleChrome };
