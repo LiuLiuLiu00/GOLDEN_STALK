@@ -307,6 +307,29 @@ async function clickPublish(target) {
   await target.waitForTimeout(250);
 }
 
+async function gotoWithRetry(target, url) {
+  const options = { waitUntil: 'domcontentloaded', timeout: 60000 };
+  let lastError = null;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      await target.goto(url, options);
+      return;
+    } catch (error) {
+      lastError = error;
+      const message = error instanceof Error ? error.message : String(error);
+      console.log('[网络] 打开页面失败（第 ' + attempt + '/3 次）：' + message);
+      if (attempt < 3) {
+        update('opening', '页面打开失败，正在重试（' + attempt + '/3）…');
+        await target.waitForTimeout(1200 * attempt).catch(() => undefined);
+        await target.goto('about:blank', { timeout: 10000 }).catch(() => undefined);
+        await target.waitForTimeout(400).catch(() => undefined);
+      }
+    }
+  }
+  const reason = lastError instanceof Error ? lastError.message : String(lastError || '');
+  throw new Error('无法打开小红书发布页，请检查本机网络或代理后重试：' + reason);
+}
+
 async function execute(payload) {
   try {
     if (!chromePath) {
@@ -327,6 +350,8 @@ async function execute(payload) {
         '--no-default-browser-check',
         '--disable-blink-features=AutomationControlled',
         '--window-size=1440,960',
+        // 默认不走系统代理：本机代理节点不稳定时会让页面连接被重置（ERR_CONNECTION_CLOSED）
+        ...(process.env.GS_USE_PROXY ? [] : ['--no-proxy-server']),
       ],
     };
     let launchError = null;
@@ -362,7 +387,7 @@ async function execute(payload) {
     });
 
     update('opening', '打开小红书创作服务平台发布页…');
-    await target.goto(PUBLISH_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await gotoWithRetry(target, PUBLISH_URL);
     await target.waitForTimeout(2500);
     await moveToViewportCenter(target);
 
@@ -388,7 +413,7 @@ async function execute(payload) {
         throw new Error('等待登录超时（5 分钟），请在窗口中完成登录后重试');
       }
       update('opening', '登录成功，进入图文发布页…');
-      await target.goto(PUBLISH_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await gotoWithRetry(target, PUBLISH_URL);
       await target.waitForTimeout(2500);
     }
 
