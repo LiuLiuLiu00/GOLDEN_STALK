@@ -254,22 +254,22 @@ async function isPublished(target) {
 const randomBetween = (min, max) => min + Math.random() * (max - min);
 
 async function humanMove(target, x, y) {
-  const steps = 14 + Math.floor(Math.random() * 12);
+  const steps = 8 + Math.floor(Math.random() * 5);
   await target.mouse.move(x, y, { steps });
-  await target.waitForTimeout(randomBetween(120, 260));
+  await target.waitForTimeout(randomBetween(60, 110));
 }
 
 async function humanClickAt(target, x, y) {
   await humanMove(target, x, y);
   await target.mouse.down();
-  await target.waitForTimeout(randomBetween(45, 95));
+  await target.waitForTimeout(randomBetween(25, 50));
   await target.mouse.up();
-  await target.waitForTimeout(randomBetween(180, 360));
+  await target.waitForTimeout(randomBetween(90, 160));
 }
 
 async function humanClick(target, locator) {
   await (locator.scrollIntoViewIfNeeded ? locator.scrollIntoViewIfNeeded().catch(() => undefined) : Promise.resolve());
-  await target.waitForTimeout(randomBetween(160, 320));
+  await target.waitForTimeout(randomBetween(80, 140));
   const box = await locator.boundingBox();
   if (!box) {
     throw new Error('目标元素不可见，无法点击');
@@ -320,7 +320,7 @@ async function clickTopicSuggestion(target, tag) {
     }, keyword);
     if (!point) return false;
     await humanClickAt(target, point.x, point.y);
-    await target.waitForTimeout(450);
+    await target.waitForTimeout(300);
     return true;
   } catch (e) {
     return false;
@@ -338,7 +338,7 @@ async function clickPublish(target) {
   const x = box.x + box.width * 0.6;
   const y = box.y + box.height * 0.45;
   await humanMove(target, x, y);
-  await target.waitForTimeout(450);
+  await target.waitForTimeout(250);
   await target.mouse.down();
   await target.waitForTimeout(randomBetween(55, 110));
   await target.mouse.up();
@@ -381,7 +381,7 @@ async function execute(payload) {
       executablePath: chromePath,
       headless: false,
       viewport: null,
-      slowMo: 120,
+      slowMo: 10,
       args: [
         '--start-maximized',
         '--no-first-run',
@@ -503,7 +503,7 @@ async function execute(payload) {
     await humanClick(target, titleInput);
     await target.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A').catch(() => undefined);
     await target.waitForTimeout(150);
-    await target.keyboard.type(title, { delay: randomBetween(55, 95) });
+    await target.keyboard.type(title, { delay: randomBetween(25, 45) });
     await target.waitForTimeout(600);
 
     const editor = target.locator('.tiptap, #post-textarea, .ql-editor, [contenteditable="true"]').first();
@@ -513,7 +513,7 @@ async function execute(payload) {
       throw new Error('未找到正文输入框：页面结构可能已变化');
     }
     await humanClick(target, editor);
-    await target.keyboard.type(payload.body.trim(), { delay: 10 });
+    await target.keyboard.type(payload.body.trim(), { delay: 5 });
     await target.waitForTimeout(600);
 
     for (const rawTag of payload.tags) {
@@ -522,12 +522,12 @@ async function execute(payload) {
         continue;
       }
       const normalized = tag.startsWith('#') ? tag : '#' + tag;
-      await target.keyboard.type(' ' + normalized, { delay: 20 });
-      await target.waitForTimeout(900);
+      await target.keyboard.type(' ' + normalized, { delay: 12 });
+      await target.waitForTimeout(600);
       const picked = await clickTopicSuggestion(target, normalized);
       if (!picked) {
         await target.keyboard.press('Space');
-        await target.waitForTimeout(400);
+        await target.waitForTimeout(250);
       }
     }
     await target.keyboard.press('Escape').catch(() => undefined);

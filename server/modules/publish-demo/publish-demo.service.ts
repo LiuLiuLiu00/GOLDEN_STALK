@@ -54,22 +54,22 @@ const nowTime = (): string =>
 const randomBetween = (min: number, max: number): number => min + Math.random() * (max - min);
 
 async function humanMove(page: Page, x: number, y: number): Promise<void> {
-  const steps = 14 + Math.floor(Math.random() * 12);
+  const steps = 8 + Math.floor(Math.random() * 5);
   await page.mouse.move(x, y, { steps });
-  await page.waitForTimeout(randomBetween(120, 260));
+  await page.waitForTimeout(randomBetween(60, 110));
 }
 
 async function humanClickAt(page: Page, x: number, y: number): Promise<void> {
   await humanMove(page, x, y);
   await page.mouse.down();
-  await page.waitForTimeout(randomBetween(45, 95));
+  await page.waitForTimeout(randomBetween(25, 50));
   await page.mouse.up();
-  await page.waitForTimeout(randomBetween(180, 360));
+  await page.waitForTimeout(randomBetween(90, 160));
 }
 
 async function humanClick(page: Page, locator: Locator): Promise<void> {
   await locator.scrollIntoViewIfNeeded().catch(() => undefined);
-  await page.waitForTimeout(randomBetween(160, 320));
+  await page.waitForTimeout(randomBetween(80, 140));
   const box = await locator.boundingBox();
   if (!box) {
     throw new Error('目标元素不可见，无法点击');
@@ -263,7 +263,7 @@ export class PublishDemoService {
         executablePath: CHROME_PATH,
         headless: false,
         viewport: null,
-        slowMo: 120,
+        slowMo: 10,
         args: [
           '--start-maximized',
           '--no-first-run',
@@ -372,7 +372,7 @@ export class PublishDemoService {
         .keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
         .catch(() => undefined);
       await page.waitForTimeout(150);
-      await page.keyboard.type(title, { delay: randomBetween(55, 95) });
+      await page.keyboard.type(title, { delay: randomBetween(25, 45) });
       await page.waitForTimeout(600);
 
       const editor = page
@@ -384,7 +384,7 @@ export class PublishDemoService {
         throw new Error('未找到正文输入框：页面结构可能已变化');
       }
       await humanClick(page, editor);
-      await page.keyboard.type(dto.body.trim(), { delay: 10 });
+      await page.keyboard.type(dto.body.trim(), { delay: 5 });
       await page.waitForTimeout(600);
 
       // 话题需要逐个输入，等推荐列表出现后按空格确认，才能转成正式的话题标签
@@ -394,12 +394,12 @@ export class PublishDemoService {
           continue;
         }
         const normalized = tag.startsWith('#') ? tag : `#${tag}`;
-        await page.keyboard.type(` ${normalized}`, { delay: 20 });
-        await page.waitForTimeout(900);
+        await page.keyboard.type(` ${normalized}`, { delay: 12 });
+        await page.waitForTimeout(600);
         const picked = await this.clickTopicSuggestion(page, normalized);
         if (!picked) {
           await page.keyboard.press('Space');
-          await page.waitForTimeout(400);
+          await page.waitForTimeout(250);
         }
       }
       await page.keyboard.press('Escape').catch(() => undefined);
@@ -582,7 +582,7 @@ export class PublishDemoService {
       }, keyword);
       if (!point) return false;
       await humanClickAt(page, point.x, point.y);
-      await page.waitForTimeout(450);
+      await page.waitForTimeout(300);
       return true;
     } catch {
       return false;
@@ -601,7 +601,7 @@ export class PublishDemoService {
     const x = box.x + box.width * 0.6;
     const y = box.y + box.height * 0.45;
     await humanMove(page, x, y);
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(250);
     await page.mouse.down();
     await page.waitForTimeout(randomBetween(55, 110));
     await page.mouse.up();
