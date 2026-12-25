@@ -25,6 +25,7 @@ const AdminOrderDetailPage = lazy(() => import('@client/src/pages/admin/AdminOrd
 const AdminProductsPage = lazy(() => import('@client/src/pages/admin/AdminProductsPage'));
 const AdminExportPage = lazy(() => import('@client/src/pages/admin/AdminExportPage'));
 const AdminAgentTasksPage = lazy(() => import('@client/src/pages/admin/AdminAgentTasksPage'));
+const AdminOutboundLeadsPage = lazy(() => import('@client/src/pages/admin/AdminOutboundLeadsPage'));
 const AdminReviewPage = lazy(() => import('@client/src/pages/admin/AdminReviewPage'));
 
 const page = (element: React.ReactNode) => (
@@ -88,6 +89,7 @@ const RoutesComponent = () => {
           <Route index element={page(<AdminOverviewPage />)} />
           <Route path="analytics" element={page(<AdminAnalyticsPage />)} />
           <Route path="agent-tasks" element={page(<AdminAgentTasksPage />)} />
+          <Route path="agent-tasks/outbound" element={page(<AdminOutboundLeadsPage />)} />
           <Route path="review" element={page(<AdminReviewPage />)} />
           <Route path="orders" element={page(<AdminOrdersPage />)} />
           <Route path="orders/:orderNumber" element={page(<AdminOrderDetailPage />)} />

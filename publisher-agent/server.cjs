@@ -289,6 +289,17 @@ async function moveToViewportCenter(target, offsetX = 0, offsetY = 0) {
   }
 }
 
+async function scrollPageToBottom(target) {
+  try {
+    await target.evaluate(() => {
+      const scroller = document.scrollingElement || document.documentElement;
+      if (scroller) window.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' });
+    });
+  } catch (e) {
+    /* ignore */
+  }
+}
+
 async function clickTopicSuggestion(target, tag) {
   const keyword = String(tag || '').replace(/^#/, '').trim();
   if (!keyword) return false;
@@ -513,8 +524,19 @@ async function execute(payload) {
       throw new Error('未找到正文输入框：页面结构可能已变化');
     }
     await humanClick(target, editor);
-    await target.keyboard.type(payload.body.trim(), { delay: 5 });
-    await target.waitForTimeout(600);
+    await scrollPageToBottom(target);
+    await target.waitForTimeout(200);
+    const keepBottom = setInterval(() => {
+      void scrollPageToBottom(target);
+    }, 700);
+    try {
+      await target.keyboard.type(payload.body.trim(), { delay: 5 });
+    } finally {
+      clearInterval(keepBottom);
+    }
+    await target.waitForTimeout(250);
+    await scrollPageToBottom(target);
+    await target.waitForTimeout(250);
 
     for (const rawTag of payload.tags) {
       const tag = String(rawTag || '').trim();
@@ -522,8 +544,12 @@ async function execute(payload) {
         continue;
       }
       const normalized = tag.startsWith('#') ? tag : '#' + tag;
+      await scrollPageToBottom(target);
+      await target.waitForTimeout(180);
       await target.keyboard.type(' ' + normalized, { delay: 12 });
       await target.waitForTimeout(600);
+      await scrollPageToBottom(target);
+      await target.waitForTimeout(180);
       const picked = await clickTopicSuggestion(target, normalized);
       if (!picked) {
         await target.keyboard.press('Space');

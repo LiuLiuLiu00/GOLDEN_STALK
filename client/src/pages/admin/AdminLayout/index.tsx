@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Archive,
   BarChart3,
@@ -25,17 +25,33 @@ import { useAgentDemo } from '@/lib/agent-demo-store';
 import { cn } from '@/lib/utils';
 import AdminContentSkeleton from '../components/AdminContentSkeleton';
 
+interface AdminNavChild {
+  to: string;
+  label: string;
+  end: boolean;
+}
+
 interface AdminNavItem {
   to: string;
   label: string;
   icon: LucideIcon;
   end: boolean;
+  children?: AdminNavChild[];
 }
 
 const NAV_ITEMS: AdminNavItem[] = [
   { to: '/admin', label: '概览', icon: LayoutDashboard, end: true },
   { to: '/admin/analytics', label: '流量看板', icon: BarChart3, end: false },
-  { to: '/admin/agent-tasks', label: '获客任务', icon: Bot, end: false },
+  {
+    to: '/admin/agent-tasks',
+    label: '获客任务',
+    icon: Bot,
+    end: false,
+    children: [
+      { to: '/admin/agent-tasks', label: '被动获客', end: true },
+      { to: '/admin/agent-tasks/outbound', label: '主动获客', end: false },
+    ],
+  },
   { to: '/admin/review', label: '内容审核', icon: FileCheck2, end: false },
   { to: '/admin/orders', label: '订单', icon: ShoppingBag, end: false },
   { to: '/admin/products', label: '商品', icon: Package, end: false },
@@ -43,9 +59,16 @@ const NAV_ITEMS: AdminNavItem[] = [
   { to: '/admin/export', label: '数据导出', icon: Archive, end: false },
 ];
 
+const MOBILE_NAV_ITEMS: Array<AdminNavChild & { icon: LucideIcon }> = NAV_ITEMS.flatMap((item) =>
+  item.children
+    ? item.children.map((child) => ({ ...child, icon: item.icon }))
+    : [{ to: item.to, label: item.label, end: item.end, icon: item.icon }],
+);
+
 const AdminLayout: React.FC = () => {
   const [token] = useState<string>(() => getAdminToken() ?? '');
   const navigate = useNavigate();
+  const location = useLocation();
   const meQuery = useAdminMe(token);
   const logout = useAdminLogout();
   const { drafts } = useAgentDemo();
@@ -92,29 +115,70 @@ const AdminLayout: React.FC = () => {
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2" aria-label="后台导航">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-3 rounded-md border-l-2 px-3 py-2.5 text-sm transition-colors',
-                  isActive
-                    ? 'border-wheat bg-sidebar-accent font-medium text-wheat'
-                    : 'border-transparent text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
-                )
-              }
-            >
-              <item.icon className="size-4" />
-              {item.label}
-              {item.to === '/admin/review' && pendingReviewCount > 0 ? (
-                <span className="tnum ml-auto rounded-full bg-wheat/25 px-1.5 text-[11px] font-medium leading-4 text-wheat">
-                  {pendingReviewCount}
-                </span>
-              ) : null}
-            </NavLink>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            if (item.children) {
+              const groupActive =
+                location.pathname === item.to || location.pathname.startsWith(item.to + '/');
+              return (
+                <div key={item.label} className="space-y-0.5">
+                  <div
+                    className={cn(
+                      'flex items-center gap-3 rounded-md border-l-2 px-3 py-2.5 text-sm',
+                      groupActive
+                        ? 'border-wheat bg-sidebar-accent/70 font-medium text-wheat'
+                        : 'border-transparent text-sidebar-foreground/70',
+                    )}
+                  >
+                    <item.icon className="size-4" />
+                    {item.label}
+                  </div>
+                  <div className="space-y-0.5 pl-5">
+                    {item.children.map((child) => (
+                      <NavLink
+                        key={child.to}
+                        to={child.to}
+                        end={child.end}
+                        className={({ isActive }) =>
+                          cn(
+                            'flex items-center gap-2 rounded-md px-3 py-2 text-[13px] transition-colors',
+                            isActive
+                              ? 'bg-sidebar-accent font-medium text-wheat'
+                              : 'text-sidebar-foreground/65 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
+                          )
+                        }
+                      >
+                        <span className="size-1 rounded-full bg-current opacity-60" aria-hidden="true" />
+                        {child.label}
+                      </NavLink>
+                    ))}
+                  </div>
+                </div>
+              );
+            }
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-3 rounded-md border-l-2 px-3 py-2.5 text-sm transition-colors',
+                    isActive
+                      ? 'border-wheat bg-sidebar-accent font-medium text-wheat'
+                      : 'border-transparent text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
+                  )
+                }
+              >
+                <item.icon className="size-4" />
+                {item.label}
+                {item.to === '/admin/review' && pendingReviewCount > 0 ? (
+                  <span className="tnum ml-auto rounded-full bg-wheat/25 px-1.5 text-[11px] font-medium leading-4 text-wheat">
+                    {pendingReviewCount}
+                  </span>
+                ) : null}
+              </NavLink>
+            );
+          })}
         </nav>
 
         <div className="space-y-2 border-t border-sidebar-border px-3 py-4">
@@ -195,7 +259,7 @@ const AdminLayout: React.FC = () => {
             className="mt-3 flex items-center gap-1 overflow-x-auto px-4 pb-2"
             aria-label="后台导航"
           >
-            {NAV_ITEMS.map((item) => (
+            {MOBILE_NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}

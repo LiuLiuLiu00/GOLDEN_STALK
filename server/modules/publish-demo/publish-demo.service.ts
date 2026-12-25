@@ -88,6 +88,17 @@ async function moveToViewportCenter(page: Page, offsetX = 0, offsetY = 0): Promi
   }
 }
 
+async function scrollPageToBottom(page: Page): Promise<void> {
+  try {
+    await page.evaluate(() => {
+      const scroller = document.scrollingElement || document.documentElement;
+      if (scroller) window.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' });
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
 function listProfileProcessPids(profileDir: string): number[] {
   try {
     const output = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' });
@@ -384,8 +395,19 @@ export class PublishDemoService {
         throw new Error('未找到正文输入框：页面结构可能已变化');
       }
       await humanClick(page, editor);
-      await page.keyboard.type(dto.body.trim(), { delay: 5 });
-      await page.waitForTimeout(600);
+      await scrollPageToBottom(page);
+      await page.waitForTimeout(200);
+      const keepBottom = setInterval(() => {
+        void scrollPageToBottom(page);
+      }, 700);
+      try {
+        await page.keyboard.type(dto.body.trim(), { delay: 5 });
+      } finally {
+        clearInterval(keepBottom);
+      }
+      await page.waitForTimeout(250);
+      await scrollPageToBottom(page);
+      await page.waitForTimeout(250);
 
       // 话题需要逐个输入，等推荐列表出现后按空格确认，才能转成正式的话题标签
       for (const rawTag of dto.tags) {
@@ -394,8 +416,12 @@ export class PublishDemoService {
           continue;
         }
         const normalized = tag.startsWith('#') ? tag : `#${tag}`;
+        await scrollPageToBottom(page);
+        await page.waitForTimeout(180);
         await page.keyboard.type(` ${normalized}`, { delay: 12 });
         await page.waitForTimeout(600);
+        await scrollPageToBottom(page);
+        await page.waitForTimeout(180);
         const picked = await this.clickTopicSuggestion(page, normalized);
         if (!picked) {
           await page.keyboard.press('Space');

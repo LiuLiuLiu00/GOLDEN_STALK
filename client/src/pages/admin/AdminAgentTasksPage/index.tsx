@@ -47,7 +47,7 @@ const AdminAgentTasksPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="获客任务"
+        title="被动获客"
         description="你负责启动与审核，智能体团队负责采集、分析、创作与发布"
         actions={
           <>
