@@ -13,6 +13,7 @@ const { AI_CURSOR_INIT_SCRIPT } = require('./ai-cursor.cjs');
 const PORT = Number(process.env.GS_AGENT_PORT || 17890);
 const HOST = '127.0.0.1';
 const PUBLISH_URL = 'https://creator.xiaohongshu.com/publish/publish';
+const SITE_URL = (process.env.GS_SITE_URL || 'https://www.liuliuliu.me').replace(/\/+$/, '');
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const PROFILE_DIR = process.env.GS_PROFILE_DIR || path.join(PROJECT_ROOT, 'logs', 'xhs-demo-profile');
 
@@ -199,10 +200,23 @@ async function downloadImages(images) {
         path.resolve(PROJECT_ROOT, 'client', 'public', 'images', clean.replace(/^images\//, '')),
       ];
       const found = candidates.find((item) => fs.existsSync(item));
-      if (!found) {
-        throw new Error('素材文件不存在：' + image);
+      if (found) {
+        files.push(found);
+      } else {
+        // 独立运行（没有本地项目素材目录）时，回退到线上站点下载图片
+        const url = SITE_URL + '/' + clean;
+        const res = await fetch(url);
+        if (!res.ok) {
+          throw new Error('素材文件不存在且线上下载失败（' + res.status + '）：' + image);
+        }
+        let ext = path.extname(new URL(url).pathname) || '.jpg';
+        if (!/^\.[a-z0-9]+$/i.test(ext)) {
+          ext = '.jpg';
+        }
+        const file = path.join(tempDir, 'image-' + (index + 1) + ext);
+        await fsp.writeFile(file, Buffer.from(await res.arrayBuffer()));
+        files.push(file);
       }
-      files.push(found);
     }
   }
   if (!files.length) {
