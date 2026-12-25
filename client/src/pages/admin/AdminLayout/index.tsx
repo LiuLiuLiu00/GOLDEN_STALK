@@ -4,6 +4,7 @@ import {
   Archive,
   BarChart3,
   Bot,
+  ChevronDown,
   FileCheck2,
   LayoutDashboard,
   Loader2,
@@ -69,6 +70,15 @@ const AdminLayout: React.FC = () => {
   const [token] = useState<string>(() => getAdminToken() ?? '');
   const navigate = useNavigate();
   const location = useLocation();
+  const [agentNavOpen, setAgentNavOpen] = useState<boolean>(() =>
+    location.pathname.startsWith('/admin/agent-tasks/'),
+  );
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/admin/agent-tasks/')) {
+      setAgentNavOpen(true);
+    }
+  }, [location.pathname]);
   const meQuery = useAdminMe(token);
   const logout = useAdminLogout();
   const { drafts } = useAgentDemo();
@@ -121,17 +131,27 @@ const AdminLayout: React.FC = () => {
                 location.pathname === item.to || location.pathname.startsWith(item.to + '/');
               return (
                 <div key={item.label} className="space-y-0.5">
-                  <div
+                  <button
+                    type="button"
+                    aria-expanded={agentNavOpen}
+                    onClick={() => setAgentNavOpen((open) => !open)}
                     className={cn(
-                      'flex items-center gap-3 rounded-md border-l-2 px-3 py-2.5 text-sm',
+                      'flex w-full items-center gap-3 rounded-md border-l-2 px-3 py-2.5 text-left text-sm transition-colors',
                       groupActive
                         ? 'border-wheat bg-sidebar-accent/70 font-medium text-wheat'
-                        : 'border-transparent text-sidebar-foreground/70',
+                        : 'border-transparent text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
                     )}
                   >
                     <item.icon className="size-4" />
                     {item.label}
-                  </div>
+                    <ChevronDown
+                      className={cn(
+                        'ml-auto size-3.5 transition-transform duration-200',
+                        agentNavOpen ? 'rotate-180' : '',
+                      )}
+                    />
+                  </button>
+                  {agentNavOpen ? (
                   <div className="space-y-0.5 pl-5">
                     {item.children.map((child) => (
                       <NavLink
@@ -152,6 +172,7 @@ const AdminLayout: React.FC = () => {
                       </NavLink>
                     ))}
                   </div>
+                  ) : null}
                 </div>
               );
             }

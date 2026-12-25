@@ -91,8 +91,44 @@ async function moveToViewportCenter(page: Page, offsetX = 0, offsetY = 0): Promi
 async function scrollPageToBottom(page: Page): Promise<void> {
   try {
     await page.evaluate(() => {
+      const scrollEl = (el: Element) => {
+        const target = el as HTMLElement;
+        try {
+          if (typeof target.scrollTo === 'function') {
+            target.scrollTo({ top: target.scrollHeight, behavior: 'smooth' });
+          } else {
+            target.scrollTop = target.scrollHeight;
+          }
+        } catch {
+          target.scrollTop = target.scrollHeight;
+        }
+      };
+      const isScroller = (el: Element): boolean => {
+        const style = getComputedStyle(el);
+        return (
+          (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
+          el.scrollHeight > el.clientHeight + 10
+        );
+      };
+      // 小红书发布页：正文在 .editor-content 内部滚动，外层层级是 .publish-page
+      const editable = document.querySelector(
+        '.tiptap, #post-textarea, .ql-editor, [contenteditable="true"]',
+      );
+      const editorBox = document.querySelector('.editor-content') || editable;
+      if (editorBox && isScroller(editorBox)) scrollEl(editorBox);
+      if (editable && editable !== editorBox && isScroller(editable)) scrollEl(editable);
+      // 内层编辑器滚动到底后，把编辑器盒子底部对齐到视口底部，保证看不到的正文下半部分与话题区可见
+      if (editorBox) {
+        try {
+          editorBox.scrollIntoView({ block: 'end', inline: 'nearest' });
+        } catch {
+          /* ignore */
+        }
+      }
       const scroller = document.scrollingElement || document.documentElement;
-      if (scroller) window.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' });
+      if (scroller && scroller.scrollHeight > window.innerHeight + 10) {
+        window.scrollTo(0, scroller.scrollHeight);
+      }
     });
   } catch {
     /* ignore */
@@ -569,7 +605,8 @@ export class PublishDemoService {
           '.tiptap, #post-textarea, .ql-editor, [contenteditable="true"]',
         );
         const nodes = Array.from(document.querySelectorAll('body *'));
-        let best: { x: number; y: number; area: number } | null = null;
+        let bestEl: Element | null = null;
+        let bestArea = Number.POSITIVE_INFINITY;
         for (const el of nodes) {
           if (!el || el === editor || (editor && (editor.contains(el) || el.contains(editor)))) continue;
           if (el.children.length > 3) continue;
@@ -583,28 +620,28 @@ export class PublishDemoService {
           const rect = el.getBoundingClientRect();
           if (rect.width < 12 || rect.height < 12) continue;
           if (rect.height > 88 || rect.width > 560) continue;
-          if (
-            rect.left < 0 ||
-            rect.top < 0 ||
-            rect.left > window.innerWidth ||
-            rect.top > window.innerHeight
-          ) {
-            continue;
-          }
           const style = getComputedStyle(el);
           if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
             continue;
           }
           const area = rect.width * rect.height;
-          if (!best || area < best.area) {
-            best = {
-              x: rect.left + Math.min(rect.width * 0.35, 80),
-              y: rect.top + rect.height / 2,
-              area,
-            };
+          if (area < bestArea) {
+            bestArea = area;
+            bestEl = el;
           }
         }
-        return best;
+        if (!bestEl) return null;
+        try {
+          bestEl.scrollIntoView({ block: 'center', inline: 'nearest' });
+        } catch {
+          /* ignore */
+        }
+        const finalRect = bestEl.getBoundingClientRect();
+        if (finalRect.width < 8 || finalRect.height < 8) return null;
+        return {
+          x: finalRect.left + Math.min(finalRect.width * 0.35, 80),
+          y: finalRect.top + finalRect.height / 2,
+        };
       }, keyword);
       if (!point) return false;
       await humanClickAt(page, point.x, point.y);
