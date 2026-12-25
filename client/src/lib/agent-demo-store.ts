@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
-import { tr } from '@/lib/admin-i18n';
 
 export type TaskStatus = 'queued' | 'running' | 'paused' | 'done' | 'failed';
 export type StageStatus = 'pending' | 'running' | 'done' | 'failed';
@@ -30,6 +29,8 @@ export interface AgentTask {
   logs: TaskLog[];
   createdAt: string;
   draftId?: string;
+  /** 对应的预制图文 id，生成草稿时沿用其文案与图片 */
+  presetId?: string;
 }
 
 export type DraftStatus = 'pending' | 'approved' | 'rejected' | 'published';
@@ -55,10 +56,10 @@ export interface AgentDemoState {
 }
 
 const STAGE_DEFS: Array<{ key: StageKey; label: string }> = [
-  { key: 'collect', label: tr('数据采集') },
-  { key: 'analyze', label: tr('选题分析') },
-  { key: 'create', label: tr('图文创作') },
-  { key: 'publish', label: tr('审核发布') },
+  { key: 'collect', label: '数据采集' },
+  { key: 'analyze', label: '选题分析' },
+  { key: 'create', label: '图文创作' },
+  { key: 'publish', label: '审核发布' },
 ];
 
 const STAGE_THRESHOLDS: Record<'collect' | 'analyze' | 'create', number> = {
@@ -139,6 +140,58 @@ const DRAFT_TEMPLATES: Record<string, DraftTemplate> = {
   },
 };
 
+export interface PresetPost extends DraftTemplate {
+  id: string;
+  name: string;
+  audience: string;
+  brief: string;
+}
+
+/** 四篇已编辑好的预制图文，新任务按顺序轮流使用 */
+export const PRESET_POSTS: PresetPost[] = [
+  {
+    id: 'preset-parrot',
+    name: '客厅边柜留白 · 鹦鹉麦秆画 · 小红书',
+    audience: '喜欢原木风、新中式家居的业主',
+    brief: '以客厅边柜摆场为切口，展示麦秆画「鹦鹉」的层次与手工细节',
+    ...DRAFT_TEMPLATES['task-2041'],
+  },
+  {
+    id: 'preset-rooster',
+    name: '乔迁开业送礼 · 公鸡麦秆画 · 小红书',
+    audience: '有乔迁、开业送礼需求的个人与企业',
+    brief: '围绕乔迁与开业送礼场景，突出「公鸡」题材与「大吉」彩头',
+    ...DRAFT_TEMPLATES['task-2042'],
+  },
+  {
+    id: 'preset-deer',
+    name: '玄关挂鹿 · 进门第一眼 · 小红书',
+    audience: '刚装修完、玄关墙面还空着的业主',
+    brief: '以玄关正对墙为场景，分享麦秆画「鹿」的远看与近看细节',
+    ...DRAFT_TEMPLATES['task-2043'],
+  },
+  {
+    id: 'preset-horse',
+    name: '玄关奔马定调 · 小红书',
+    audience: '注重家居风格、有书房装饰需求的用户',
+    brief: '用奔马姿态定调玄关，讲麦秆手工层次与进取彩头',
+    ...DRAFT_TEMPLATES['task-2044'],
+  },
+];
+
+let presetCursor = 0;
+
+export const getNextPresetPost = (): PresetPost => PRESET_POSTS[presetCursor % PRESET_POSTS.length];
+
+export const getPresetPost = (presetId?: string): PresetPost | undefined =>
+  PRESET_POSTS.find((post) => post.id === presetId);
+
+const consumeNextPresetPost = (): PresetPost => {
+  const preset = PRESET_POSTS[presetCursor % PRESET_POSTS.length];
+  presetCursor += 1;
+  return preset;
+};
+
 const FALLBACK_TEMPLATE: DraftTemplate = {
   title: '麦秆画手作故事：来自田野的东方美学',
   body:
@@ -160,13 +213,14 @@ const initialTasks: AgentTask[] = [
     progress: 100,
     stages: stagesForProgress(100),
     logs: [
-      { time: '09:32:10', text: tr('任务已创建，等待启动') },
-      { time: '09:32:28', text: tr('数据采集完成：抓取 36 条家居挂画高互动笔记') },
-      { time: '09:33:05', text: tr('选题分析完成：锁定「玄关搭配」「手工质感」两个角度') },
-      { time: '09:34:40', text: tr('图文草稿生成完成，已送入人工审核') },
+      { time: '09:32:10', text: '任务已创建，等待启动' },
+      { time: '09:32:28', text: '数据采集完成：抓取 36 条家居挂画高互动笔记' },
+      { time: '09:33:05', text: '选题分析完成：锁定「玄关搭配」「手工质感」两个角度' },
+      { time: '09:34:40', text: '图文草稿生成完成，已送入人工审核' },
     ],
     createdAt: '今天 09:32',
     draftId: 'draft-101',
+    presetId: 'preset-parrot',
   },
   {
     id: 'task-2042',
@@ -178,8 +232,9 @@ const initialTasks: AgentTask[] = [
     status: 'queued',
     progress: 0,
     stages: pendingStages(),
-    logs: [{ time: '09:40:02', text: tr('任务已创建，等待启动') }],
+    logs: [{ time: '09:40:02', text: '任务已创建，等待启动' }],
     createdAt: '今天 09:40',
+    presetId: 'preset-rooster',
   },
   {
     id: 'task-2043',
@@ -192,12 +247,13 @@ const initialTasks: AgentTask[] = [
     progress: 60,
     stages: stagesForProgress(60),
     logs: [
-      { time: '09:45:12', text: tr('任务已启动') },
-      { time: '09:45:40', text: tr('数据采集完成：抓取 28 条非遗手工艺热门内容') },
-      { time: '09:46:18', text: tr('选题分析完成：锁定「工艺揭秘」内容角度') },
-      { time: '09:46:55', text: tr('任务已暂停，等待人工继续') },
+      { time: '09:45:12', text: '任务已启动' },
+      { time: '09:45:40', text: '数据采集完成：抓取 28 条非遗手工艺热门内容' },
+      { time: '09:46:18', text: '选题分析完成：锁定「工艺揭秘」内容角度' },
+      { time: '09:46:55', text: '任务已暂停，等待人工继续' },
     ],
     createdAt: '今天 09:45',
+    presetId: 'preset-deer',
   },
   {
     id: 'task-2044',
@@ -212,11 +268,12 @@ const initialTasks: AgentTask[] = [
       stage.key === 'collect' ? { ...stage, status: 'done' as StageStatus } : stage,
     ),
     logs: [
-      { time: '09:50:01', text: tr('任务已启动') },
-      { time: '09:50:26', text: tr('数据采集完成，开始分析选题') },
-      { time: '09:50:44', text: tr('执行失败：数据源限流，请稍后重试') },
+      { time: '09:50:01', text: '任务已启动' },
+      { time: '09:50:26', text: '数据采集完成，开始分析选题' },
+      { time: '09:50:44', text: '执行失败：数据源限流，请稍后重试' },
     ],
     createdAt: '今天 09:50',
+    presetId: 'preset-horse',
   },
 ];
 
@@ -275,7 +332,7 @@ const initialDrafts: AgentDraft[] = [
     images: ['images/heron-and-moon.jpg', 'images/room-art-studio.jpg'],
     platform: '小红书',
     status: 'approved',
-    reviewer: tr('运营管理员'),
+    reviewer: '运营管理员',
     reviewedAt: '今天 10:05',
     createdAt: '今天 09:12',
   },
@@ -290,7 +347,7 @@ const initialDrafts: AgentDraft[] = [
     platform: '公众号',
     status: 'rejected',
     rejectReason: '封面图不够清晰，正文偏短',
-    reviewer: tr('运营管理员'),
+    reviewer: '运营管理员',
     reviewedAt: '今天 09:58',
     createdAt: '今天 09:05',
   },
@@ -304,7 +361,7 @@ const initialDrafts: AgentDraft[] = [
     images: ['images/persimmon-branch.jpg', 'images/harvest-moon.jpg'],
     platform: '小红书',
     status: 'published',
-    reviewer: tr('运营管理员'),
+    reviewer: '运营管理员',
     reviewedAt: '今天 08:40',
     createdAt: '今天 08:20',
   },
@@ -353,7 +410,7 @@ const clearTimer = (taskId: string): void => {
 };
 
 const buildDraft = (task: AgentTask): AgentDraft => {
-  const template = DRAFT_TEMPLATES[task.id] ?? {
+  const template = getPresetPost(task.presetId) ?? DRAFT_TEMPLATES[task.id] ?? {
     ...FALLBACK_TEMPLATE,
     title: `${task.name} · 图文草稿`,
     platform: task.platform,
@@ -382,10 +439,10 @@ const tickTask = (taskId: string): void => {
   const logs = [...task.logs];
 
   if (task.progress < STAGE_THRESHOLDS.collect && nextProgress >= STAGE_THRESHOLDS.collect) {
-    logs.push({ time: nowTime(), text: tr('数据采集完成：已汇总 30+ 条高互动内容线索') });
+    logs.push({ time: nowTime(), text: '数据采集完成：已汇总 30+ 条高互动内容线索' });
   }
   if (task.progress < STAGE_THRESHOLDS.analyze && nextProgress >= STAGE_THRESHOLDS.analyze) {
-    logs.push({ time: nowTime(), text: tr('选题分析完成：已锁定 2 个内容角度') });
+    logs.push({ time: nowTime(), text: '选题分析完成：已锁定 2 个内容角度' });
   }
 
   if (nextProgress >= 100) {
@@ -393,7 +450,7 @@ const tickTask = (taskId: string): void => {
     const draft = buildDraft(task);
     const finishLogs: TaskLog[] = [
       ...logs,
-      { time: nowTime(), text: tr('图文草稿生成完成，已送入人工审核') },
+      { time: nowTime(), text: '图文草稿生成完成，已送入人工审核' },
     ];
     const tasks = patchTask(taskId, {
       status: 'done',
@@ -403,10 +460,9 @@ const tickTask = (taskId: string): void => {
       draftId: draft.id,
     });
     emit({ tasks, drafts: [draft, ...state.drafts] });
-    toast.success(
-      `${tr('「')}${task.name}${tr('」草稿已生成，进入内容审核')}`,
-      { description: tr('可以到「内容审核」中查看图文并审核') },
-    );
+    toast.success(`「${task.name}」草稿已生成，进入内容审核`, {
+      description: '可以到「内容审核」中查看图文并审核',
+    });
     return;
   }
 
@@ -431,10 +487,10 @@ export const startTask = (taskId: string): void => {
   const progress = isRetry ? 0 : task.progress;
   const stages = isRetry ? pendingStages() : stagesForProgress(progress);
   const logs = isResume
-    ? appendLog(task, tr('人工继续任务，恢复执行'))
+    ? appendLog(task, '人工继续任务，恢复执行')
     : isRetry
-      ? appendLog(task, tr('人工重新启动任务'))
-      : appendLog(task, tr('人工启动任务，智能体团队开始执行'));
+      ? appendLog(task, '人工重新启动任务')
+      : appendLog(task, '人工启动任务，智能体团队开始执行');
 
   emit({
     tasks: patchTask(taskId, {
@@ -461,7 +517,7 @@ export const pauseTask = (taskId: string): void => {
   emit({
     tasks: patchTask(taskId, {
       status: 'paused',
-      logs: appendLog(task, tr('人工暂停任务，等待继续')),
+      logs: appendLog(task, '人工暂停任务，等待继续'),
     }),
     drafts: state.drafts,
   });
@@ -475,6 +531,7 @@ export const createTask = (input: {
   brief: string;
 }): string => {
   const id = `task-${Date.now()}`;
+  const preset = consumeNextPresetPost();
   const style =
     input.platform === '小红书' ? input.style?.trim() || '默认' : input.style?.trim() || undefined;
   const task: AgentTask = {
@@ -490,13 +547,11 @@ export const createTask = (input: {
     logs: [
       {
         time: nowTime(),
-        text:
-          input.platform === '小红书'
-            ? `${tr('人工创建任务，发布风格：')}${style}`
-            : tr('人工创建任务，等待启动'),
+        text: input.platform === '小红书' ? `人工创建任务，发布风格：${style}` : '人工创建任务，等待启动',
       },
     ],
     createdAt: '刚刚',
+    presetId: preset.id,
   };
   emit({ tasks: [task, ...state.tasks], drafts: state.drafts });
   return id;
@@ -513,7 +568,7 @@ export const approveDraft = (draftId: string): void => {
     }
     return {
       ...task,
-      logs: appendLog(task, tr('图文审核通过，等待发布')),
+      logs: appendLog(task, '图文审核通过，等待发布'),
     };
   });
   emit({
@@ -523,14 +578,14 @@ export const approveDraft = (draftId: string): void => {
         ? {
             ...item,
             status: 'approved' as DraftStatus,
-            reviewer: tr('运营管理员'),
-            reviewedAt: tr('刚刚'),
+            reviewer: '运营管理员',
+            reviewedAt: '刚刚',
             rejectReason: undefined,
           }
         : item,
     ),
   });
-  toast.success(tr('已通过审核，进入待发布'));
+  toast.success('已通过审核，进入待发布');
 };
 
 export const rejectDraft = (draftId: string, reason: string): void => {
@@ -544,7 +599,7 @@ export const rejectDraft = (draftId: string, reason: string): void => {
     }
     return {
       ...task,
-      logs: appendLog(task, `${tr('图文被驳回：')}${reason}${tr('，已退回创作环节')}`),
+      logs: appendLog(task, `图文被驳回：${reason}，已退回创作环节`),
     };
   });
   emit({
@@ -554,14 +609,14 @@ export const rejectDraft = (draftId: string, reason: string): void => {
         ? {
             ...item,
             status: 'rejected' as DraftStatus,
-            reviewer: tr('运营管理员'),
-            reviewedAt: tr('刚刚'),
+            reviewer: '运营管理员',
+            reviewedAt: '刚刚',
             rejectReason: reason,
           }
         : item,
     ),
   });
-  toast.warning(tr('已驳回，草稿退回创作环节'));
+  toast.warning('已驳回，草稿退回创作环节');
 };
 
 export const resubmitDraft = (draftId: string): void => {
@@ -583,7 +638,7 @@ export const resubmitDraft = (draftId: string): void => {
         : item,
     ),
   });
-  toast.success(tr('已重新送审'));
+  toast.success('已重新送审');
 };
 
 export const publishDraft = (draftId: string): void => {
@@ -600,7 +655,7 @@ export const publishDraft = (draftId: string): void => {
       stages: task.stages.map((stage) =>
         stage.key === 'publish' ? { ...stage, status: 'done' as StageStatus } : stage,
       ),
-      logs: appendLog(task, `${tr('已发布至')}${draft.platform}`),
+      logs: appendLog(task, `已发布至${draft.platform}`),
     };
   });
   emit({
@@ -609,7 +664,7 @@ export const publishDraft = (draftId: string): void => {
       item.id === draftId ? { ...item, status: 'published' as DraftStatus } : item,
     ),
   });
-  toast.success(`${tr('已发布至')}${draft.platform}`);
+  toast.success(`已发布至${draft.platform}`);
 };
 
 export const getTaskStatusMeta = (
@@ -617,15 +672,15 @@ export const getTaskStatusMeta = (
 ): { label: string; className: string; dotClassName: string } => {
   switch (status) {
     case 'queued':
-      return { label: tr('待开始'), className: 'bg-stone-100 text-stone-600 border-stone-200', dotClassName: 'bg-stone-400' };
+      return { label: '待开始', className: 'bg-stone-100 text-stone-600 border-stone-200', dotClassName: 'bg-stone-400' };
     case 'running':
-      return { label: tr('执行中'), className: 'bg-amber-50 text-amber-700 border-amber-200', dotClassName: 'bg-amber-500 animate-pulse' };
+      return { label: '执行中', className: 'bg-amber-50 text-amber-700 border-amber-200', dotClassName: 'bg-amber-500 animate-pulse' };
     case 'paused':
-      return { label: tr('已暂停'), className: 'bg-sky-50 text-sky-700 border-sky-200', dotClassName: 'bg-sky-500' };
+      return { label: '已暂停', className: 'bg-sky-50 text-sky-700 border-sky-200', dotClassName: 'bg-sky-500' };
     case 'done':
-      return { label: tr('已完成'), className: 'bg-emerald-50 text-emerald-700 border-emerald-200', dotClassName: 'bg-emerald-500' };
+      return { label: '已完成', className: 'bg-emerald-50 text-emerald-700 border-emerald-200', dotClassName: 'bg-emerald-500' };
     case 'failed':
-      return { label: tr('执行失败'), className: 'bg-rose-50 text-rose-700 border-rose-200', dotClassName: 'bg-rose-500' };
+      return { label: '执行失败', className: 'bg-rose-50 text-rose-700 border-rose-200', dotClassName: 'bg-rose-500' };
   }
 };
 
@@ -634,12 +689,12 @@ export const getDraftStatusMeta = (
 ): { label: string; className: string } => {
   switch (status) {
     case 'pending':
-      return { label: tr('待审核'), className: 'bg-amber-50 text-amber-700 border-amber-200' };
+      return { label: '待审核', className: 'bg-amber-50 text-amber-700 border-amber-200' };
     case 'approved':
-      return { label: tr('已通过 · 待发布'), className: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      return { label: '已通过 · 待发布', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
     case 'rejected':
-      return { label: tr('已驳回'), className: 'bg-rose-50 text-rose-700 border-rose-200' };
+      return { label: '已驳回', className: 'bg-rose-50 text-rose-700 border-rose-200' };
     case 'published':
-      return { label: tr('已发布'), className: 'bg-sky-50 text-sky-700 border-sky-200' };
+      return { label: '已发布', className: 'bg-sky-50 text-sky-700 border-sky-200' };
   }
 };

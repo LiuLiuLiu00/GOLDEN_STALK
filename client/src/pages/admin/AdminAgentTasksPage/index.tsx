@@ -20,17 +20,16 @@ import AdminPageHeader from '../components/AdminPageHeader';
 import NewTaskDialog from './components/NewTaskDialog';
 import TaskCard from './components/TaskCard';
 import TaskLogDialog from './components/TaskLogDialog';
-import { tr } from '@/lib/admin-i18n';
 
 type TaskFilter = TaskStatus | 'all';
 
 const FILTERS: Array<{ value: TaskFilter; label: string }> = [
-  { value: 'all', label: tr('全部') },
-  { value: 'queued', label: tr('待开始') },
-  { value: 'running', label: tr('执行中') },
-  { value: 'paused', label: tr('已暂停') },
-  { value: 'done', label: tr('已完成') },
-  { value: 'failed', label: tr('失败') },
+  { value: 'all', label: '全部' },
+  { value: 'queued', label: '待开始' },
+  { value: 'running', label: '执行中' },
+  { value: 'paused', label: '已暂停' },
+  { value: 'done', label: '已完成' },
+  { value: 'failed', label: '失败' },
 ];
 
 const AdminAgentTasksPage: React.FC = () => {
@@ -50,26 +49,26 @@ const AdminAgentTasksPage: React.FC = () => {
 
   const statCards = [
     {
-      label: tr('任务总数'),
+      label: '任务总数',
       value: tasks.length,
       icon: Bot,
       tone: 'text-foreground',
     },
     {
-      label: tr('执行中'),
+      label: '执行中',
       value: runningCount,
       icon: Loader2,
       tone: 'text-amber-600',
       spin: runningCount > 0,
     },
     {
-      label: tr('已完成'),
+      label: '已完成',
       value: doneCount,
       icon: CheckCircle2,
       tone: 'text-emerald-600',
     },
     {
-      label: tr('待人工审核'),
+      label: '待人工审核',
       value: pendingReviewCount,
       icon: FileCheck2,
       tone: 'text-wheat-deep',
@@ -80,14 +79,14 @@ const AdminAgentTasksPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title={tr("获客任务")}
-        description={tr("你负责启动与审核，智能体团队负责采集、分析、创作与发布")}
+        title="获客任务"
+        description="你负责启动与审核，智能体团队负责采集、分析、创作与发布"
         actions={
           <>
             <Button size="sm" variant="outline" asChild>
               <Link to="/admin/review">
                 <FileCheck2 className="size-3.5" />
-                {tr('去审核')}
+                去审核
                 {pendingReviewCount > 0 ? (
                   <span className="tnum rounded-full bg-wheat/30 px-1.5 text-[11px] font-medium leading-4 text-wheat-deep">
                     {pendingReviewCount}
@@ -97,7 +96,7 @@ const AdminAgentTasksPage: React.FC = () => {
             </Button>
             <Button size="sm" onClick={() => setNewDialogOpen(true)}>
               <Plus className="size-4" />
-              {tr('新建获客任务')}
+              新建获客任务
             </Button>
           </>
         }
@@ -105,14 +104,14 @@ const AdminAgentTasksPage: React.FC = () => {
 
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-wheat-deep/20 bg-wheat/10 px-4 py-3 text-[12px] text-foreground/80">
         <Sparkles className="size-3.5 shrink-0 text-wheat-deep" />
-        <span>{tr('人工控制起点：')}</span>
-        <span className="font-medium">{tr('启动任务')}</span>
+        <span>人工控制起点：</span>
+        <span className="font-medium">启动任务</span>
         <span className="text-muted-foreground">→</span>
-        <span>{tr('智能体团队自动执行')}</span>
+        <span>智能体团队自动执行</span>
         <span className="text-muted-foreground">→</span>
-        <span className="font-medium">{tr('你审核图文')}</span>
+        <span className="font-medium">你审核图文</span>
         <span className="text-muted-foreground">→</span>
-        <span>{tr('通过后发布')}</span>
+        <span>通过后发布</span>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -163,7 +162,7 @@ const AdminAgentTasksPage: React.FC = () => {
       {filteredTasks.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-card-border bg-card/60 py-16 text-center">
           <PauseCircle className="size-6 text-muted-foreground" />
-          <p className="text-[13px] text-muted-foreground">{tr('这个状态下暂时没有任务')}</p>
+          <p className="text-[13px] text-muted-foreground">这个状态下暂时没有任务</p>
         </div>
       ) : (
         <div className="space-y-3">

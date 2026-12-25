@@ -25,18 +25,17 @@ import {
 import { useAdminOrderActions } from '@/hooks/use-admin';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { CARRIERS, type Carrier, type ShipOrderRequest } from '@shared/api.interface';
-import { tr } from '@/lib/admin-i18n';
 
 const isCarrier = (value: string): value is Carrier =>
   CARRIERS.some((carrier) => carrier === value);
 
 const shipSchema = z.object({
-  carrier: z.string().refine(isCarrier, tr('请选择承运商')),
+  carrier: z.string().refine(isCarrier, '请选择承运商'),
   trackingNumber: z
     .string()
     .trim()
-    .min(4, tr('运单号至少 4 个字符'))
-    .max(80, tr('运单号最多 80 个字符')),
+    .min(4, '运单号至少 4 个字符')
+    .max(80, '运单号最多 80 个字符'),
 });
 
 type ShipFormInput = z.input<typeof shipSchema>;
@@ -59,7 +58,7 @@ const ShipOrderForm: React.FC<ShipOrderFormProps> = ({ token, orderNumber }) => 
   const onSubmit: SubmitHandler<ShipFormOutput> = async (data) => {
     if (shipOrder.isPending) return;
     if (!isCarrier(data.carrier)) {
-      setSubmitError(tr('请选择承运商'));
+      setSubmitError('请选择承运商');
       return;
     }
     setSubmitError(null);
@@ -69,10 +68,10 @@ const ShipOrderForm: React.FC<ShipOrderFormProps> = ({ token, orderNumber }) => 
     };
     try {
       await shipOrder.mutateAsync({ orderNumber, body: request });
-      toast.success(tr('已发货并同步物流信息'));
+      toast.success('已发货并同步物流信息');
       form.reset({ carrier: '', trackingNumber: '' });
     } catch (error) {
-      setSubmitError(getApiErrorMessage(error, tr('发货失败，请稍后重试')));
+      setSubmitError(getApiErrorMessage(error, '发货失败，请稍后重试'));
     }
   };
 
@@ -92,7 +91,7 @@ const ShipOrderForm: React.FC<ShipOrderFormProps> = ({ token, orderNumber }) => 
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                {tr('承运商')} <span aria-hidden="true" className="text-destructive">*</span>
+                承运商 <span aria-hidden="true" className="text-destructive">*</span>
               </FormLabel>
               <Select value={field.value} onValueChange={field.onChange}>
                 <FormControl>
@@ -101,7 +100,7 @@ const ShipOrderForm: React.FC<ShipOrderFormProps> = ({ token, orderNumber }) => 
                     onBlur={field.onBlur}
                     className="w-full"
                   >
-                    <SelectValue placeholder={tr("选择承运商")} />
+                    <SelectValue placeholder="选择承运商" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -123,12 +122,12 @@ const ShipOrderForm: React.FC<ShipOrderFormProps> = ({ token, orderNumber }) => 
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                {tr('运单号')} <span aria-hidden="true" className="text-destructive">*</span>
+                运单号 <span aria-hidden="true" className="text-destructive">*</span>
               </FormLabel>
               <FormControl>
                 <Input
                   autoComplete="off"
-                  placeholder={tr("请输入物流运单号")}
+                  placeholder="请输入物流运单号"
                   className="tnum"
                   {...field}
                 />
@@ -144,7 +143,7 @@ const ShipOrderForm: React.FC<ShipOrderFormProps> = ({ token, orderNumber }) => 
           ) : (
             <Truck className="size-4" />
           )}
-          {shipOrder.isPending ? tr('发货中…') : tr('确认发货')}
+          {shipOrder.isPending ? '发货中…' : '确认发货'}
         </Button>
       </form>
     </Form>

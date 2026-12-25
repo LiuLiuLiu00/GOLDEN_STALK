@@ -1,7 +1,7 @@
 import React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { MESSAGE_STATUS_LABELS, type MessageStatus } from '@shared/api.interface';
+import { MESSAGE_STATUS_LABELS_ZH, type MessageStatus } from '@shared/api.interface';
 
 const MESSAGE_STATUS_STYLES: Record<MessageStatus, string> = {
   new: 'border-warning/30 bg-warning/12 text-warning',
@@ -25,7 +25,7 @@ const MessageStatusBadge: React.FC<MessageStatusBadgeProps> = ({ status, classNa
         className,
       )}
     >
-      {MESSAGE_STATUS_LABELS[status]}
+      {MESSAGE_STATUS_LABELS_ZH[status]}
     </Badge>
   );
 };

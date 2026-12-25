@@ -25,14 +25,13 @@ import {
 } from '@shared/api.interface';
 import AdminErrorState from '../components/AdminErrorState';
 import AdminPageHeader from '../components/AdminPageHeader';
-import { tr } from '@/lib/admin-i18n';
 
 const CATEGORY_LABELS_ZH: Record<ProductCategory, string> = {
-  birds: tr('鸟类'),
-  flora: tr('花卉'),
-  animals: tr('动物'),
-  landscape: tr('山水'),
-  abstract: tr('抽象'),
+  birds: '鸟类',
+  flora: '花卉',
+  animals: '动物',
+  landscape: '山水',
+  abstract: '抽象',
 };
 
 const ProductsLoadingSkeleton: React.FC = () => (
@@ -70,9 +69,9 @@ const AdminProductsPage: React.FC = () => {
   if (query.isError || !query.data) {
     return (
       <div className="space-y-5">
-        <AdminPageHeader title={tr("商品管理")} description={tr("管理作品的价格、库存与上下架状态")} />
+        <AdminPageHeader title="商品管理" description="管理作品的价格、库存与上下架状态" />
         <AdminErrorState
-          message={getApiErrorMessage(query.error, tr('加载作品失败'))}
+          message={getApiErrorMessage(query.error, '加载作品失败')}
           onRetry={() => void query.refetch()}
           retrying={query.isFetching}
         />
@@ -84,7 +83,7 @@ const AdminProductsPage: React.FC = () => {
 
   const columns: TableColumnsType<Product> = [
     {
-      title: tr('作品'),
+      title: '作品',
       dataIndex: 'name',
       key: 'name',
       fixed: 'left',
@@ -93,7 +92,7 @@ const AdminProductsPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <Image
             src={resolveImageUrl(record.imageUrl)}
-            alt={`${record.name} ${tr('作品缩略图')}`}
+            alt={`${record.name} 作品缩略图`}
             width={56}
             height={70}
             className="h-[70px] w-14 shrink-0 rounded-md object-cover"
@@ -106,7 +105,7 @@ const AdminProductsPage: React.FC = () => {
       ),
     },
     {
-      title: tr('分类'),
+      title: '分类',
       dataIndex: 'category',
       key: 'category',
       width: 110,
@@ -117,7 +116,7 @@ const AdminProductsPage: React.FC = () => {
       ),
     },
     {
-      title: tr('价格'),
+      title: '价格',
       dataIndex: 'priceCents',
       key: 'priceCents',
       width: 130,
@@ -129,7 +128,7 @@ const AdminProductsPage: React.FC = () => {
       ),
     },
     {
-      title: tr('库存'),
+      title: '库存',
       dataIndex: 'stock',
       key: 'stock',
       width: 100,
@@ -146,7 +145,7 @@ const AdminProductsPage: React.FC = () => {
       ),
     },
     {
-      title: tr('上架'),
+      title: '上架',
       dataIndex: 'isActive',
       key: 'isActive',
       width: 100,
@@ -160,21 +159,21 @@ const AdminProductsPage: React.FC = () => {
               : 'border-border bg-muted text-muted-foreground',
           )}
         >
-          {record.isActive ? tr('已上架') : tr('已下架')}
+          {record.isActive ? '已上架' : '已下架'}
         </Badge>
       ),
     },
     {
-      title: tr('精选'),
+      title: '精选',
       dataIndex: 'featured',
       key: 'featured',
       width: 90,
       render: (_, record) => (
-        <span className="text-[13px] text-foreground/85">{record.featured ? tr('是') : tr('否')}</span>
+        <span className="text-[13px] text-foreground/85">{record.featured ? '是' : '否'}</span>
       ),
     },
     {
-      title: tr('操作'),
+      title: '操作',
       key: 'action',
       fixed: 'right',
       width: 100,
@@ -185,7 +184,7 @@ const AdminProductsPage: React.FC = () => {
           size="sm"
           onClick={() => setEditingProduct(record)}
         >
-          {tr('编辑')}
+          编辑
         </Button>
       ),
     },
@@ -193,11 +192,11 @@ const AdminProductsPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <AdminPageHeader title={tr("商品管理")} description={`${tr('共')} ${products.length} ${tr('件作品')}`} />
+      <AdminPageHeader title="商品管理" description={`共 ${products.length} 件作品`} />
 
       {query.isError ? (
         <AdminErrorState
-          message={getApiErrorMessage(query.error, tr('加载作品失败'))}
+          message={getApiErrorMessage(query.error, '加载作品失败')}
           onRetry={() => void query.refetch()}
           retrying={query.isFetching}
         />
@@ -210,8 +209,8 @@ const AdminProductsPage: React.FC = () => {
               <EmptyMedia variant="icon">
                 <PackageOpen className="size-5" />
               </EmptyMedia>
-              <EmptyTitle>{tr('暂无作品')}</EmptyTitle>
-              <EmptyDescription>{tr('作品上架后会显示在这里。')}</EmptyDescription>
+              <EmptyTitle>暂无作品</EmptyTitle>
+              <EmptyDescription>作品上架后会显示在这里。</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (

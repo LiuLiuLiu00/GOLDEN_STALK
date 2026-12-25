@@ -23,11 +23,10 @@ import { Button } from '@/components/ui/button';
 import { useAdminOrderActions } from '@/hooks/use-admin';
 import { getApiErrorMessage } from '@/lib/api-error';
 import {
-  SHIPMENT_STATUS_LABELS,
+  SHIPMENT_STATUS_LABELS_ZH,
   type OrderDetail,
 } from '@shared/api.interface';
 import ShipOrderForm from './ShipOrderForm';
-import { tr } from '@/lib/admin-i18n';
 
 interface OrderActionPanelProps {
   token: string;
@@ -42,9 +41,9 @@ const OrderActionPanel: React.FC<OrderActionPanelProps> = ({ token, order }) => 
     if (processOrder.isPending) return;
     try {
       await processOrder.mutateAsync(order.orderNumber);
-      toast.success(tr('已进入备货'));
+      toast.success('已进入备货');
     } catch (error) {
-      toast.error(getApiErrorMessage(error, tr('开始备货失败，请稍后重试')));
+      toast.error(getApiErrorMessage(error, '开始备货失败，请稍后重试'));
     }
   };
 
@@ -53,9 +52,9 @@ const OrderActionPanel: React.FC<OrderActionPanelProps> = ({ token, order }) => 
     try {
       await deliverOrder.mutateAsync(order.orderNumber);
       setConfirmOpen(false);
-      toast.success(tr('订单已签收'));
+      toast.success('订单已签收');
     } catch (error) {
-      toast.error(getApiErrorMessage(error, tr('标记签收失败，请稍后重试')));
+      toast.error(getApiErrorMessage(error, '标记签收失败，请稍后重试'));
     }
   };
 
@@ -65,13 +64,13 @@ const OrderActionPanel: React.FC<OrderActionPanelProps> = ({ token, order }) => 
 
   return (
     <section className="rounded-xl border border-card-border bg-card p-5">
-      <h2 className="text-sm font-medium text-foreground">{tr('订单操作')}</h2>
+      <h2 className="text-sm font-medium text-foreground">订单操作</h2>
 
       {order.status === 'pending_payment' ? (
         <Alert variant="warning" className="mt-3">
           <Clock className="size-4" />
-          <AlertTitle>{tr('等待客户完成付款')}</AlertTitle>
-          <AlertDescription>{tr('客户完成付款后即可开始备货与发货。')}</AlertDescription>
+          <AlertTitle>等待客户完成付款</AlertTitle>
+          <AlertDescription>客户完成付款后即可开始备货与发货。</AlertDescription>
         </Alert>
       ) : null}
 
@@ -79,7 +78,7 @@ const OrderActionPanel: React.FC<OrderActionPanelProps> = ({ token, order }) => 
         <div className="mt-3 space-y-4">
           <div className="space-y-3">
             <p className="text-[13px] leading-relaxed text-muted-foreground">
-              {tr('客户已付款，可先开始备货，也可直接填写物流信息发货。')}
+              客户已付款，可先开始备货，也可直接填写物流信息发货。
             </p>
             <Button
               type="button"
@@ -92,11 +91,11 @@ const OrderActionPanel: React.FC<OrderActionPanelProps> = ({ token, order }) => 
               ) : (
                 <PackageCheck className="size-4" />
               )}
-              {processOrder.isPending ? tr('处理中…') : tr('开始备货')}
+              {processOrder.isPending ? '处理中…' : '开始备货'}
             </Button>
           </div>
           <div className="border-t border-border pt-4">
-            <p className="mb-3 text-[13px] font-medium text-foreground">{tr('发货信息')}</p>
+            <p className="mb-3 text-[13px] font-medium text-foreground">发货信息</p>
             <ShipOrderForm token={token} orderNumber={order.orderNumber} />
           </div>
         </div>
@@ -105,7 +104,7 @@ const OrderActionPanel: React.FC<OrderActionPanelProps> = ({ token, order }) => 
       {order.status === 'processing' ? (
         <div className="mt-3 space-y-3">
           <p className="text-[13px] leading-relaxed text-muted-foreground">
-            {tr('备货完成后填写承运商与运单号发货。')}
+            备货完成后填写承运商与运单号发货。
           </p>
           <ShipOrderForm token={token} orderNumber={order.orderNumber} />
         </div>
@@ -116,15 +115,15 @@ const OrderActionPanel: React.FC<OrderActionPanelProps> = ({ token, order }) => 
           <div className="rounded-lg border border-border bg-muted/50 p-3 text-[13px]">
             <div className="flex items-center gap-2 text-foreground">
               <Truck className="size-4 text-muted-foreground" />
-              <span className="font-medium">{carrier ?? tr('承运商待更新')}</span>
+              <span className="font-medium">{carrier ?? '承运商待更新'}</span>
               {shipment ? (
                 <span className="ml-auto text-[11px] text-muted-foreground">
-                  {SHIPMENT_STATUS_LABELS[shipment.status]}
+                  {SHIPMENT_STATUS_LABELS_ZH[shipment.status]}
                 </span>
               ) : null}
             </div>
             <p className="tnum mt-1.5 break-all text-[12px] text-muted-foreground">
-              {trackingNumber ?? tr('暂无运单号')}
+              {trackingNumber ?? '暂无运单号'}
             </p>
           </div>
           <Button
@@ -138,19 +137,19 @@ const OrderActionPanel: React.FC<OrderActionPanelProps> = ({ token, order }) => 
             ) : (
               <PackageCheck className="size-4" />
             )}
-            {deliverOrder.isPending ? tr('处理中…') : tr('标记已签收')}
+            {deliverOrder.isPending ? '处理中…' : '标记已签收'}
           </Button>
 
           <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>{tr('确认标记已签收？')}</AlertDialogTitle>
+                <AlertDialogTitle>确认标记已签收？</AlertDialogTitle>
                 <AlertDialogDescription>
-                  {tr('标记后订单将进入完成状态，并同步更新物流状态，该操作不可撤销。')}
+                  标记后订单将进入完成状态，并同步更新物流状态，该操作不可撤销。
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel disabled={deliverOrder.isPending}>{tr('取消')}</AlertDialogCancel>
+                <AlertDialogCancel disabled={deliverOrder.isPending}>取消</AlertDialogCancel>
                 <AlertDialogAction
                   disabled={deliverOrder.isPending}
                   onClick={(event) => {
@@ -158,7 +157,7 @@ const OrderActionPanel: React.FC<OrderActionPanelProps> = ({ token, order }) => 
                     void handleDeliver();
                   }}
                 >
-                  {deliverOrder.isPending ? tr('处理中…') : tr('确认签收')}
+                  {deliverOrder.isPending ? '处理中…' : '确认签收'}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -169,16 +168,16 @@ const OrderActionPanel: React.FC<OrderActionPanelProps> = ({ token, order }) => 
       {order.status === 'delivered' ? (
         <Alert variant="success" className="mt-3">
           <CheckCircle2 className="size-4" />
-          <AlertTitle>{tr('订单已完成')}</AlertTitle>
-          <AlertDescription>{tr('客户已签收，无需进一步操作。')}</AlertDescription>
+          <AlertTitle>订单已完成</AlertTitle>
+          <AlertDescription>客户已签收，无需进一步操作。</AlertDescription>
         </Alert>
       ) : null}
 
       {order.status === 'cancelled' ? (
         <Alert variant="destructive" className="mt-3">
           <XCircle className="size-4" />
-          <AlertTitle>{tr('订单已取消')}</AlertTitle>
-          <AlertDescription>{tr('该订单已取消，无需发货。')}</AlertDescription>
+          <AlertTitle>订单已取消</AlertTitle>
+          <AlertDescription>该订单已取消，无需发货。</AlertDescription>
         </Alert>
       ) : null}
     </section>

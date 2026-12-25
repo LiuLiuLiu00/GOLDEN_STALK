@@ -8,7 +8,6 @@ import type {
 } from '@shared/api.interface';
 import AnalyticsRankCard, { type AnalyticsRankRow } from './AnalyticsRankCard';
 import { formatCount } from './analytics-format';
-import { tr } from '@/lib/admin-i18n';
 
 interface AnalyticsChannelsCardProps {
   channels: AnalyticsChannelRow[];
@@ -22,8 +21,8 @@ export const AnalyticsChannelsCard: React.FC<AnalyticsChannelsCardProps> = ({ ch
         .map((row: AnalyticsChannelRow) => ({
           key: row.channel,
           label: row.label,
-          value: `${formatCount(row.visitors)} ${tr('访客')}`,
-          detail: `${tr('会话')} ${formatCount(row.sessions)} · ${tr('浏览')} ${formatCount(row.pageViews)}`,
+          value: `${formatCount(row.visitors)} 访客`,
+          detail: `会话 ${formatCount(row.sessions)} · 浏览 ${formatCount(row.pageViews)}`,
           share: row.share,
         })),
     [channels],
@@ -31,10 +30,10 @@ export const AnalyticsChannelsCard: React.FC<AnalyticsChannelsCardProps> = ({ ch
 
   return (
     <AnalyticsRankCard
-      title={tr("来源渠道")}
+      title="来源渠道"
       rows={rows}
-      emptyTitle={tr("暂无来源渠道")}
-      emptyDescription={tr("所选时间范围内还没有渠道访问记录。")}
+      emptyTitle="暂无来源渠道"
+      emptyDescription="所选时间范围内还没有渠道访问记录。"
       emptyIcon={Inbox}
     />
   );
@@ -52,9 +51,9 @@ export const AnalyticsCountriesCard: React.FC<AnalyticsCountriesCardProps> = ({ 
         .slice(0, 12)
         .map((row: AnalyticsCountryRow, index: number) => ({
           key: `${row.country}-${index}`,
-          label: row.country || tr('未知地区'),
-          value: `${formatCount(row.visitors)} ${tr('访客')}`,
-          detail: `${tr('会话')} ${formatCount(row.sessions)}`,
+          label: row.country || '未知地区',
+          value: `${formatCount(row.visitors)} 访客`,
+          detail: `会话 ${formatCount(row.sessions)}`,
           share: row.share,
         })),
     [countries],
@@ -62,10 +61,10 @@ export const AnalyticsCountriesCard: React.FC<AnalyticsCountriesCardProps> = ({ 
 
   return (
     <AnalyticsRankCard
-      title={tr("国家 / 地区")}
+      title="国家 / 地区"
       rows={rows}
-      emptyTitle={tr("暂无国家/地区")}
-      emptyDescription={tr("所选时间范围内还没有地区访问记录。")}
+      emptyTitle="暂无国家/地区"
+      emptyDescription="所选时间范围内还没有地区访问记录。"
       emptyIcon={Globe}
     />
   );
@@ -83,8 +82,8 @@ export const AnalyticsDevicesCard: React.FC<AnalyticsDevicesCardProps> = ({ devi
         .map((row: AnalyticsDeviceRow) => ({
           key: row.deviceType,
           label: row.label,
-          value: `${formatCount(row.visitors)} ${tr('访客')}`,
-          detail: `${tr('浏览')} ${formatCount(row.pageViews)}`,
+          value: `${formatCount(row.visitors)} 访客`,
+          detail: `浏览 ${formatCount(row.pageViews)}`,
           share: row.share,
         })),
     [devices],
@@ -92,10 +91,10 @@ export const AnalyticsDevicesCard: React.FC<AnalyticsDevicesCardProps> = ({ devi
 
   return (
     <AnalyticsRankCard
-      title={tr("设备类型")}
+      title="设备类型"
       rows={rows}
-      emptyTitle={tr("暂无设备数据")}
-      emptyDescription={tr("所选时间范围内还没有设备访问记录。")}
+      emptyTitle="暂无设备数据"
+      emptyDescription="所选时间范围内还没有设备访问记录。"
       emptyIcon={Monitor}
     />
   );
@@ -117,7 +116,7 @@ export const AnalyticsSurveyCard: React.FC<AnalyticsSurveyCardProps> = ({
         .map((row: AnalyticsSurveyRow) => ({
           key: row.sourceKey,
           label: row.label,
-          value: `${formatCount(row.count)} ${tr('份')}`,
+          value: `${formatCount(row.count)} 份`,
           share: row.share,
         })),
     [survey],
@@ -125,12 +124,12 @@ export const AnalyticsSurveyCard: React.FC<AnalyticsSurveyCardProps> = ({
 
   return (
     <AnalyticsRankCard
-      title={tr("客户自述来源")}
-      hint={`${tr('首次来源问卷')} · ${tr('共')} ${formatCount(surveyTotal)} ${tr('份')}`}
+      title="客户自述来源"
+      hint={`首次来源问卷 · 共 ${formatCount(surveyTotal)} 份`}
       rows={rows}
       listClassName="grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2"
-      emptyTitle={tr("暂无问卷数据")}
-      emptyDescription={tr("访客提交首次来源问卷后会显示在这里。")}
+      emptyTitle="暂无问卷数据"
+      emptyDescription="访客提交首次来源问卷后会显示在这里。"
       emptyIcon={Users}
     />
   );

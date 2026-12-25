@@ -25,11 +25,10 @@ import {
 import AdminErrorState from '../components/AdminErrorState';
 import AdminPageHeader from '../components/AdminPageHeader';
 import DemoTag from '../components/DemoTag';
-import { tr } from '@/lib/admin-i18n';
 
 const recentOrderColumns: TableColumnsType<AdminOrderSummary> = [
   {
-    title: tr('订单号'),
+    title: '订单号',
     dataIndex: 'orderNumber',
     key: 'orderNumber',
     width: 175,
@@ -46,7 +45,7 @@ const recentOrderColumns: TableColumnsType<AdminOrderSummary> = [
     ),
   },
   {
-    title: tr('客户'),
+    title: '客户',
     dataIndex: 'customerName',
     key: 'customerName',
     width: 150,
@@ -58,7 +57,7 @@ const recentOrderColumns: TableColumnsType<AdminOrderSummary> = [
     ),
   },
   {
-    title: tr('金额'),
+    title: '金额',
     dataIndex: 'totalCents',
     key: 'totalCents',
     width: 105,
@@ -70,14 +69,14 @@ const recentOrderColumns: TableColumnsType<AdminOrderSummary> = [
     ),
   },
   {
-    title: tr('状态'),
+    title: '状态',
     dataIndex: 'status',
     key: 'status',
     width: 122,
-    render: (_, record) => <OrderStatusBadge status={record.status} />,
+    render: (_, record) => <OrderStatusBadge status={record.status} locale="zh" />,
   },
   {
-    title: tr('下单时间'),
+    title: '下单时间',
     dataIndex: 'createdAt',
     key: 'createdAt',
     width: 140,
@@ -139,9 +138,9 @@ const AdminOverviewPage: React.FC = () => {
   if (query.isError || !query.data) {
     return (
       <div className="space-y-5">
-        <AdminPageHeader title={tr("店铺概览")} description={tr("订单、营收与库存的实时概况")} />
+        <AdminPageHeader title="店铺概览" description="订单、营收与库存的实时概况" />
         <AdminErrorState
-          message={getApiErrorMessage(query.error, tr('加载概览失败'))}
+          message={getApiErrorMessage(query.error, '加载概览失败')}
           onRetry={() => void query.refetch()}
           retrying={query.isFetching}
         />
@@ -153,25 +152,25 @@ const AdminOverviewPage: React.FC = () => {
 
   const metrics: OverviewMetric[] = [
     {
-      label: tr('总营收'),
+      label: '总营收',
       value: formatUsdExact(overview.totalRevenueCents),
-      hint: tr('已付款订单累计'),
+      hint: '已付款订单累计',
       emphasis: true,
     },
-    { label: tr('订单总数'), value: String(overview.totalOrders), hint: tr('全部订单') },
-    { label: tr('待付款'), value: String(overview.pendingPayment), hint: tr('等待客户付款') },
+    { label: '订单总数', value: String(overview.totalOrders), hint: '全部订单' },
+    { label: '待付款', value: String(overview.pendingPayment), hint: '等待客户付款' },
     {
-      label: tr('待发货 / 备货中'),
+      label: '待发货 / 备货中',
       value: String(overview.awaitingShipment),
-      hint: tr('已付款待发货'),
+      hint: '已付款待发货',
     },
-    { label: tr('运输中'), value: String(overview.inTransit), hint: tr('已发货在途') },
-    { label: tr('已签收'), value: String(overview.delivered), hint: tr('已完成订单') },
+    { label: '运输中', value: String(overview.inTransit), hint: '已发货在途' },
+    { label: '已签收', value: String(overview.delivered), hint: '已完成订单' },
   ];
 
   return (
     <div className="space-y-5">
-      <AdminPageHeader title={tr("店铺概览")} description={tr("订单、营收与库存的实时概况")} />
+      <AdminPageHeader title="店铺概览" description="订单、营收与库存的实时概况" />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {metrics.map((metric) => (
@@ -207,12 +206,12 @@ const AdminOverviewPage: React.FC = () => {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.95fr)_minmax(0,1fr)]">
         <section className="min-w-0 rounded-xl border border-card-border bg-card">
           <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
-            <h2 className="text-sm font-medium text-foreground">{tr('最近订单')}</h2>
+            <h2 className="text-sm font-medium text-foreground">最近订单</h2>
             <Link
               to="/admin/orders"
               className="text-[12px] text-primary underline-offset-4 hover:underline"
             >
-              {tr('查看全部')}
+              查看全部
             </Link>
           </header>
           <div className="p-2 sm:p-3">
@@ -222,16 +221,16 @@ const AdminOverviewPage: React.FC = () => {
               rowKey="orderNumber"
               pagination={false}
               scroll={{ x: 692, y: 500 }}
-              locale={{ emptyText: tr('暂无订单') }}
+              locale={{ emptyText: '暂无订单' }}
             />
           </div>
         </section>
 
         <section className="min-w-0 rounded-xl border border-card-border bg-card">
           <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
-            <h2 className="text-sm font-medium text-foreground">{tr('低库存作品')}</h2>
+            <h2 className="text-sm font-medium text-foreground">低库存作品</h2>
             <span className="tnum text-[12px] text-muted-foreground">
-              {tr('作品总数')} {overview.productCount}
+              作品总数 {overview.productCount}
             </span>
           </header>
           {overview.lowStock.length === 0 ? (
@@ -240,8 +239,8 @@ const AdminOverviewPage: React.FC = () => {
                 <EmptyMedia variant="icon">
                   <PackageOpen className="size-5" />
                 </EmptyMedia>
-                <EmptyTitle>{tr('库存充足')}</EmptyTitle>
-                <EmptyDescription>{tr('当前没有库存告急的作品。')}</EmptyDescription>
+                <EmptyTitle>库存充足</EmptyTitle>
+                <EmptyDescription>当前没有库存告急的作品。</EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
@@ -251,11 +250,11 @@ const AdminOverviewPage: React.FC = () => {
                   <Link
                     to="/admin/products"
                     className="group flex items-center gap-3 py-3"
-                    aria-label={`${tr('查看作品')} ${product.name} ${tr('的库存')}`}
+                    aria-label={`查看作品 ${product.name} 的库存`}
                   >
                     <Image
                       src={resolveImageUrl(product.imageUrl)}
-                      alt={`${product.name} ${tr('作品缩略图')}`}
+                      alt={`${product.name} 作品缩略图`}
                       width={40}
                       height={50}
                       className="h-[50px] w-10 shrink-0 rounded-md object-cover"
@@ -274,7 +273,7 @@ const AdminOverviewPage: React.FC = () => {
                         product.stock <= 2 ? 'text-warning' : 'text-foreground',
                       )}
                     >
-                      {tr('库存')} {product.stock}
+                      库存 {product.stock}
                     </span>
                   </Link>
                 </li>

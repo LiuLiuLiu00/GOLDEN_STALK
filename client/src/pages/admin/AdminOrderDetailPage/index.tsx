@@ -29,15 +29,14 @@ import { getApiErrorMessage } from '@/lib/api-error';
 import { resolveImageUrl } from '@/lib/local-images';
 import { cn } from '@/lib/utils';
 import {
-  FULFILLMENT_STATUS_LABELS,
-  SHIPMENT_STATUS_LABELS,
+  FULFILLMENT_STATUS_LABELS_ZH,
+  SHIPMENT_STATUS_LABELS_ZH,
   formatUsdExact,
   type OrderDetail,
 } from '@shared/api.interface';
 import AdminErrorState from '../components/AdminErrorState';
 import DemoTag from '../components/DemoTag';
 import PaymentStatusBadge from '../components/PaymentStatusBadge';
-import { tr } from '@/lib/admin-i18n';
 
 function isNotFoundError(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false;
@@ -111,7 +110,7 @@ const AdminOrderDetailPage: React.FC = () => {
       className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-primary"
     >
       <ArrowLeft className="size-3.5" />
-      {tr('返回订单列表')}
+      返回订单列表
     </Link>
   );
 
@@ -129,14 +128,14 @@ const AdminOrderDetailPage: React.FC = () => {
               <EmptyMedia variant="icon">
                 <PackageSearch className="size-5" />
               </EmptyMedia>
-              <EmptyTitle>{tr('未找到该订单')}</EmptyTitle>
+              <EmptyTitle>未找到该订单</EmptyTitle>
               <EmptyDescription>
-                {tr('订单号「')}{orderKey}{tr('」不存在，或已被移除。')}
+                订单号「{orderKey}」不存在，或已被移除。
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Button asChild variant="outline" size="sm">
-                <Link to="/admin/orders">{tr('返回订单列表')}</Link>
+                <Link to="/admin/orders">返回订单列表</Link>
               </Button>
             </EmptyContent>
           </Empty>
@@ -147,7 +146,7 @@ const AdminOrderDetailPage: React.FC = () => {
       <div className="space-y-5">
         {backLink}
         <AdminErrorState
-          message={getApiErrorMessage(query.error, tr('加载订单失败'))}
+          message={getApiErrorMessage(query.error, '加载订单失败')}
           onRetry={() => void query.refetch()}
           retrying={query.isFetching}
         />
@@ -179,16 +178,16 @@ const AdminOrderDetailPage: React.FC = () => {
               {order.isDemo ? <DemoTag /> : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <OrderStatusBadge status={order.status} />
+              <OrderStatusBadge status={order.status} locale="zh" />
               <PaymentStatusBadge status={order.paymentStatus} />
               <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                {FULFILLMENT_STATUS_LABELS[order.fulfillmentStatus]}
+                {FULFILLMENT_STATUS_LABELS_ZH[order.fulfillmentStatus]}
               </span>
             </div>
           </div>
           <div className="text-right">
             <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-              {tr('下单时间')}
+              下单时间
             </p>
             <p className="tnum mt-1 text-[13px] text-foreground">
               {formatDateTime(order.createdAt)}
@@ -202,9 +201,9 @@ const AdminOrderDetailPage: React.FC = () => {
           <section className="rounded-xl border border-card-border bg-card">
             <header className="flex items-center gap-2 border-b border-border px-5 py-3.5">
               <Package className="size-4 text-muted-foreground" />
-              <h2 className="text-sm font-medium text-foreground">{tr('商品明细')}</h2>
+              <h2 className="text-sm font-medium text-foreground">商品明细</h2>
               <span className="tnum ml-auto text-[12px] text-muted-foreground">
-                {totalQuantity} {tr('件')}
+                {totalQuantity} 件
               </span>
             </header>
             <ul className="divide-y divide-border px-5">
@@ -212,7 +211,7 @@ const AdminOrderDetailPage: React.FC = () => {
                 <li key={item.id} className="flex items-start gap-3 py-4">
                   <Image
                     src={resolveImageUrl(item.imageUrl)}
-                    alt={`${item.productName} ${tr('作品缩略图')}`}
+                    alt={`${item.productName} 作品缩略图`}
                     width={56}
                     height={70}
                     className="h-[70px] w-14 shrink-0 rounded-md object-cover"
@@ -233,28 +232,28 @@ const AdminOrderDetailPage: React.FC = () => {
             </ul>
             <div className="space-y-2 border-t border-border px-5 py-4 text-[13px]">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-muted-foreground">{tr('小计')}</span>
+                <span className="text-muted-foreground">小计</span>
                 <span className="tnum text-foreground">
                   {formatUsdExact(order.subtotalCents)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-muted-foreground">{tr('运费')}</span>
+                <span className="text-muted-foreground">运费</span>
                 <span className="tnum text-foreground">
-                  {order.shippingCents === 0 ? tr('免运费') : formatUsdExact(order.shippingCents)}
+                  {order.shippingCents === 0 ? '免运费' : formatUsdExact(order.shippingCents)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3 border-t border-border pt-2 text-sm font-medium">
-                <span className="text-foreground">{tr('合计')}</span>
+                <span className="text-foreground">合计</span>
                 <span className="tnum text-primary">{formatUsdExact(order.totalCents)}</span>
               </div>
             </div>
           </section>
 
           <section className="rounded-xl border border-card-border bg-card p-5">
-            <h2 className="text-sm font-medium text-foreground">{tr('订单时间线')}</h2>
+            <h2 className="text-sm font-medium text-foreground">订单时间线</h2>
             {order.events.length === 0 ? (
-              <p className="mt-3 text-[13px] text-muted-foreground">{tr('暂无状态记录。')}</p>
+              <p className="mt-3 text-[13px] text-muted-foreground">暂无状态记录。</p>
             ) : (
               <ol className="mt-4">
                 {order.events.map((event, index) => {
@@ -308,10 +307,10 @@ const AdminOrderDetailPage: React.FC = () => {
           <section className="rounded-xl border border-card-border bg-card p-5">
             <div className="flex items-center gap-2">
               <StickyNote className="size-4 text-muted-foreground" />
-              <h2 className="text-sm font-medium text-foreground">{tr('买家备注')}</h2>
+              <h2 className="text-sm font-medium text-foreground">买家备注</h2>
             </div>
             <p className="mt-2 break-words text-[13px] leading-relaxed text-foreground/85">
-              {order.notes && order.notes.trim() !== '' ? order.notes : tr('客户未填写备注。')}
+              {order.notes && order.notes.trim() !== '' ? order.notes : '客户未填写备注。'}
             </p>
           </section>
         </div>
@@ -322,25 +321,25 @@ const AdminOrderDetailPage: React.FC = () => {
           <section className="rounded-xl border border-card-border bg-card p-5">
             <div className="flex items-center gap-2">
               <UserRound className="size-4 text-muted-foreground" />
-              <h2 className="text-sm font-medium text-foreground">{tr('客户与收货地址')}</h2>
+              <h2 className="text-sm font-medium text-foreground">客户与收货地址</h2>
             </div>
             <dl className="mt-3 space-y-2.5 text-[13px]">
               <div>
-                <dt className="text-[11px] text-muted-foreground">{tr('姓名')}</dt>
+                <dt className="text-[11px] text-muted-foreground">姓名</dt>
                 <dd className="mt-0.5 break-words text-foreground">{order.customerName}</dd>
               </div>
               <div>
-                <dt className="text-[11px] text-muted-foreground">{tr('邮箱')}</dt>
+                <dt className="text-[11px] text-muted-foreground">邮箱</dt>
                 <dd className="mt-0.5 break-words text-foreground">{order.customerEmail}</dd>
               </div>
               {order.customerPhone ? (
                 <div>
-                  <dt className="text-[11px] text-muted-foreground">{tr('电话')}</dt>
+                  <dt className="text-[11px] text-muted-foreground">电话</dt>
                   <dd className="tnum mt-0.5 text-foreground">{order.customerPhone}</dd>
                 </div>
               ) : null}
               <div>
-                <dt className="text-[11px] text-muted-foreground">{tr('收货地址')}</dt>
+                <dt className="text-[11px] text-muted-foreground">收货地址</dt>
                 <dd className="mt-0.5 space-y-0.5 break-words text-foreground">
                   <p>{order.shippingAddress.line1}</p>
                   {order.shippingAddress.line2 ? <p>{order.shippingAddress.line2}</p> : null}
@@ -357,68 +356,68 @@ const AdminOrderDetailPage: React.FC = () => {
           <section className="rounded-xl border border-card-border bg-card p-5">
             <div className="flex items-center gap-2">
               <CreditCard className="size-4 text-muted-foreground" />
-              <h2 className="text-sm font-medium text-foreground">{tr('支付信息')}</h2>
+              <h2 className="text-sm font-medium text-foreground">支付信息</h2>
             </div>
             {order.payment ? (
               <dl className="mt-3 space-y-2.5 text-[13px]">
                 <div className="flex items-start justify-between gap-3">
-                  <dt className="shrink-0 text-muted-foreground">{tr('支付方式')}</dt>
+                  <dt className="shrink-0 text-muted-foreground">支付方式</dt>
                   <dd className="tnum text-right text-foreground">
                     {order.payment.cardBrand} ···· {order.payment.cardLast4}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <dt className="shrink-0 text-muted-foreground">{tr('交易流水')}</dt>
+                  <dt className="shrink-0 text-muted-foreground">交易流水</dt>
                   <dd className="tnum break-all text-right text-foreground">
                     {order.payment.transactionRef}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <dt className="shrink-0 text-muted-foreground">{tr('支付金额')}</dt>
+                  <dt className="shrink-0 text-muted-foreground">支付金额</dt>
                   <dd className="tnum text-right text-foreground">
                     {formatUsdExact(order.payment.amountCents)}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <dt className="shrink-0 text-muted-foreground">{tr('支付时间')}</dt>
+                  <dt className="shrink-0 text-muted-foreground">支付时间</dt>
                   <dd className="tnum text-right text-foreground">
                     {formatDateTime(order.payment.createdAt)}
                   </dd>
                 </div>
               </dl>
             ) : (
-              <p className="mt-3 text-[13px] text-muted-foreground">{tr('尚未支付')}</p>
+              <p className="mt-3 text-[13px] text-muted-foreground">尚未支付</p>
             )}
           </section>
 
           <section className="rounded-xl border border-card-border bg-card p-5">
             <div className="flex items-center gap-2">
               <Truck className="size-4 text-muted-foreground" />
-              <h2 className="text-sm font-medium text-foreground">{tr('物流信息')}</h2>
+              <h2 className="text-sm font-medium text-foreground">物流信息</h2>
             </div>
             {hasLogistics ? (
               <dl className="mt-3 space-y-2.5 text-[13px]">
                 <div className="flex items-start justify-between gap-3">
-                  <dt className="shrink-0 text-muted-foreground">{tr('承运商')}</dt>
+                  <dt className="shrink-0 text-muted-foreground">承运商</dt>
                   <dd className="text-right text-foreground">{carrier ?? '—'}</dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <dt className="shrink-0 text-muted-foreground">{tr('运单号')}</dt>
+                  <dt className="shrink-0 text-muted-foreground">运单号</dt>
                   <dd className="tnum break-all text-right text-foreground">
                     {trackingNumber ?? '—'}
                   </dd>
                 </div>
                 {shipment ? (
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="shrink-0 text-muted-foreground">{tr('物流状态')}</dt>
+                    <dt className="shrink-0 text-muted-foreground">物流状态</dt>
                     <dd className="text-right text-foreground">
-                      {SHIPMENT_STATUS_LABELS[shipment.status]}
+                      {SHIPMENT_STATUS_LABELS_ZH[shipment.status]}
                     </dd>
                   </div>
                 ) : null}
                 {shipment?.shippedAt ? (
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="shrink-0 text-muted-foreground">{tr('发货时间')}</dt>
+                    <dt className="shrink-0 text-muted-foreground">发货时间</dt>
                     <dd className="tnum text-right text-foreground">
                       {formatDateTime(shipment.shippedAt)}
                     </dd>
@@ -426,7 +425,7 @@ const AdminOrderDetailPage: React.FC = () => {
                 ) : null}
                 {shipment?.deliveredAt ? (
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="shrink-0 text-muted-foreground">{tr('签收时间')}</dt>
+                    <dt className="shrink-0 text-muted-foreground">签收时间</dt>
                     <dd className="tnum text-right text-foreground">
                       {formatDateTime(shipment.deliveredAt)}
                     </dd>
@@ -434,7 +433,7 @@ const AdminOrderDetailPage: React.FC = () => {
                 ) : null}
                 {shipment && !shipment.shippedAt && !shipment.deliveredAt ? (
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="shrink-0 text-muted-foreground">{tr('创建时间')}</dt>
+                    <dt className="shrink-0 text-muted-foreground">创建时间</dt>
                     <dd className="tnum text-right text-foreground">
                       {formatDateTime(shipment.createdAt)}
                     </dd>
@@ -442,7 +441,7 @@ const AdminOrderDetailPage: React.FC = () => {
                 ) : null}
               </dl>
             ) : (
-              <p className="mt-3 text-[13px] text-muted-foreground">{tr('尚未发货')}</p>
+              <p className="mt-3 text-[13px] text-muted-foreground">尚未发货</p>
             )}
           </section>
         </div>

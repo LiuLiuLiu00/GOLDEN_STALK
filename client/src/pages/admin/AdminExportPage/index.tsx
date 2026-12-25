@@ -13,7 +13,6 @@ import AdminErrorState from '../components/AdminErrorState';
 import AdminPageHeader from '../components/AdminPageHeader';
 import ExportLoadingSkeleton from './components/ExportLoadingSkeleton';
 import ExportScopeTable from './components/ExportScopeTable';
-import { tr } from '@/lib/admin-i18n';
 
 interface ArchiveContent {
   file: string;
@@ -28,13 +27,13 @@ interface ExportMetric {
 }
 
 const ARCHIVE_CONTENTS: ArchiveContent[] = [
-  { file: 'restore.sql', description: tr('库结构 + 全量数据 + 外键约束，推荐一次执行恢复') },
-  { file: 'schema.sql', description: tr('表、列、主键、索引、注释等库结构') },
-  { file: 'data.sql', description: tr('全部业务表的 INSERT 数据脚本') },
-  { file: 'csv/<table>.csv', description: tr('每张表一份 UTF-8 CSV，可单独查看或导入') },
-  { file: 'manifest.json', description: tr('表清单、字段名、行数与文件清单') },
-  { file: 'README.txt', description: tr('备份内容与本地恢复步骤说明') },
-  { file: 'rls_policies.sql', description: tr('源平台行级权限策略（可选，本地恢复无需执行）') },
+  { file: 'restore.sql', description: '库结构 + 全量数据 + 外键约束，推荐一次执行恢复' },
+  { file: 'schema.sql', description: '表、列、主键、索引、注释等库结构' },
+  { file: 'data.sql', description: '全部业务表的 INSERT 数据脚本' },
+  { file: 'csv/<table>.csv', description: '每张表一份 UTF-8 CSV，可单独查看或导入' },
+  { file: 'manifest.json', description: '表清单、字段名、行数与文件清单' },
+  { file: 'README.txt', description: '备份内容与本地恢复步骤说明' },
+  { file: 'rls_policies.sql', description: '源平台行级权限策略（可选，本地恢复无需执行）' },
 ];
 
 function formatBytes(bytes: number): string {
@@ -75,11 +74,9 @@ const AdminExportPage: React.FC = () => {
         rowCount,
         sizeBytes: result.blob.size,
       });
-      toast.success(
-        `${tr('已导出')} ${tableCount} ${tr('张表、')}${rowCount.toLocaleString('zh-CN')} ${tr('行数据')}`,
-      );
+      toast.success(`已导出 ${tableCount} 张表、${rowCount.toLocaleString('zh-CN')} 行数据`);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, tr('导出备份失败，请稍后重试')));
+      toast.error(getApiErrorMessage(error, '导出备份失败，请稍后重试'));
     }
   };
 
@@ -87,29 +84,29 @@ const AdminExportPage: React.FC = () => {
   const metrics: ExportMetric[] = summary
     ? [
         {
-          label: tr('业务数据表'),
-          value: `${summary.totalTables} ${tr('张')}`,
-          hint: tr('表结构与全部数据'),
+          label: '业务数据表',
+          value: `${summary.totalTables} 张`,
+          hint: '表结构与全部数据',
           icon: Database,
         },
         {
-          label: tr('数据行合计'),
-          value: `${summary.totalRows.toLocaleString('zh-CN')} ${tr('行')}`,
-          hint: tr('导出时实时统计'),
+          label: '数据行合计',
+          value: `${summary.totalRows.toLocaleString('zh-CN')} 行`,
+          hint: '导出时实时统计',
           icon: Layers,
         },
         {
-          label: tr('数据占用空间'),
+          label: '数据占用空间',
           value: formatBytes(summary.totalSizeBytes),
-          hint: tr('压缩后文件通常更小'),
+          hint: '压缩后文件通常更小',
           icon: HardDrive,
         },
         {
-          label: tr('最近导出'),
-          value: lastExport ? tr('已生成 ZIP') : tr('尚未导出'),
+          label: '最近导出',
+          value: lastExport ? '已生成 ZIP' : '尚未导出',
           hint: lastExport
-            ? `${lastExport.tableCount} ${tr('张表')} · ${lastExport.rowCount.toLocaleString('zh-CN')} ${tr('行')} · ${formatBytes(lastExport.sizeBytes)}`
-            : tr('点击右上角按钮生成备份'),
+            ? `${lastExport.tableCount} 张表 · ${lastExport.rowCount.toLocaleString('zh-CN')} 行 · ${formatBytes(lastExport.sizeBytes)}`
+            : '点击右上角按钮生成备份',
           icon: Download,
         },
       ]
@@ -118,8 +115,8 @@ const AdminExportPage: React.FC = () => {
   return (
     <div className="space-y-5">
       <AdminPageHeader
-        title={tr("数据导出")}
-        description={tr("一键打包当前数据库结构与全部业务数据，用于备份或本地恢复")}
+        title="数据导出"
+        description="一键打包当前数据库结构与全部业务数据，用于备份或本地恢复"
         actions={
           <Button
             type="button"
@@ -132,7 +129,7 @@ const AdminExportPage: React.FC = () => {
             ) : (
               <Download className="size-4" />
             )}
-            {downloadMutation.isPending ? tr('正在生成备份…') : tr('一键导出备份')}
+            {downloadMutation.isPending ? '正在生成备份…' : '一键导出备份'}
           </Button>
         }
       />
@@ -141,8 +138,8 @@ const AdminExportPage: React.FC = () => {
         <ExportLoadingSkeleton />
       ) : summaryQuery.isError || !summary ? (
         <AdminErrorState
-          message={getApiErrorMessage(summaryQuery.error, tr('加载导出范围失败'))}
-          title={tr("导出信息加载失败")}
+          message={getApiErrorMessage(summaryQuery.error, '加载导出范围失败')}
+          title="导出信息加载失败"
           onRetry={() => void summaryQuery.refetch()}
           retrying={summaryQuery.isFetching}
         />
@@ -175,9 +172,9 @@ const AdminExportPage: React.FC = () => {
 
           <div className="grid gap-5 xl:grid-cols-2">
             <div className="rounded-xl border border-card-border bg-card p-5">
-              <h2 className="font-display text-lg font-medium text-foreground">{tr('导出包内容')}</h2>
+              <h2 className="font-display text-lg font-medium text-foreground">导出包内容</h2>
               <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-                {tr('下载的 ZIP 包含 SQL 脚本、分表 CSV、清单与恢复说明，可直接用于备份或在本地 PostgreSQL 恢复。')}
+                下载的 ZIP 包含 SQL 脚本、分表 CSV、清单与恢复说明，可直接用于备份或在本地 PostgreSQL 恢复。
               </p>
               <ul className="mt-4 divide-y divide-border">
                 {ARCHIVE_CONTENTS.map((item: ArchiveContent) => (
@@ -194,9 +191,9 @@ const AdminExportPage: React.FC = () => {
             </div>
 
             <div className="rounded-xl border border-card-border bg-card p-5">
-              <h2 className="font-display text-lg font-medium text-foreground">{tr('恢复与安全说明')}</h2>
+              <h2 className="font-display text-lg font-medium text-foreground">恢复与安全说明</h2>
               <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-                {tr('本地恢复需要 PostgreSQL 13 及以上版本，建议恢复到空数据库。')}
+                本地恢复需要 PostgreSQL 13 及以上版本，建议恢复到空数据库。
               </p>
               <ol className="mt-4 space-y-3 text-[12px] leading-relaxed text-foreground">
                 <li className="flex gap-2.5">
@@ -204,7 +201,7 @@ const AdminExportPage: React.FC = () => {
                     1
                   </span>
                   <span>
-                    {tr('创建空库：')}
+                    创建空库：
                     <code className="ml-1 rounded bg-muted px-1.5 py-0.5 text-[11px]">
                       createdb golden_stalk_restore
                     </code>
@@ -215,7 +212,7 @@ const AdminExportPage: React.FC = () => {
                     2
                   </span>
                   <span>
-                    {tr('一次恢复：')}
+                    一次恢复：
                     <code className="ml-1 rounded bg-muted px-1.5 py-0.5 text-[11px]">
                       psql -d golden_stalk_restore -f restore.sql
                     </code>
@@ -225,11 +222,12 @@ const AdminExportPage: React.FC = () => {
                   <span className="tnum flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] text-primary">
                     3
                   </span>
-                  <span>{tr('也可先执行 schema.sql，再执行 data.sql；单张表可直接使用 csv/ 下的 CSV。')}</span>
+                  <span>也可先执行 schema.sql，再执行 data.sql；单张表可直接使用 csv/ 下的 CSV。</span>
                 </li>
               </ol>
               <div className="mt-4 rounded-lg border border-card-border bg-muted/50 p-3 text-[11px] leading-relaxed text-muted-foreground">
-                {tr('导出内容包含管理员密码哈希、登录会话哈希与顾客订单信息，请妥善保管备份文件。 rls_policies.sql 仅在具备相同角色的平台数据库中参考执行。')}
+                导出内容包含管理员密码哈希、登录会话哈希与顾客订单信息，请妥善保管备份文件。
+                rls_policies.sql 仅在具备相同角色的平台数据库中参考执行。
               </div>
             </div>
           </div>
@@ -237,16 +235,14 @@ const AdminExportPage: React.FC = () => {
           <div className="rounded-xl border border-card-border bg-card p-5">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <h2 className="font-display text-lg font-medium text-foreground">{tr('导出范围')}</h2>
+                <h2 className="font-display text-lg font-medium text-foreground">导出范围</h2>
                 <p className="mt-1 text-[12px] text-muted-foreground">
-                  {tr('共')} {summary.totalTables} {tr('张表、')}{summary.totalRows.toLocaleString('zh-CN')} {tr('行数据')}
-                  {summary.archiveFileName
-                    ? `${tr(' · 预计文件名 ')}${summary.archiveFileName}`
-                    : ''}
+                  共 {summary.totalTables} 张表、{summary.totalRows.toLocaleString('zh-CN')} 行数据
+                  {summary.archiveFileName ? ` · 预计文件名 ${summary.archiveFileName}` : ''}
                 </p>
               </div>
               <span className="tnum text-[11px] text-muted-foreground">
-                {tr('统计时间')} {dayjs(summary.generatedAt).format('YYYY-MM-DD HH:mm')}
+                统计时间 {dayjs(summary.generatedAt).format('YYYY-MM-DD HH:mm')}
               </span>
             </div>
             <div className="mt-4">

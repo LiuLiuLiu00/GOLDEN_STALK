@@ -3,12 +3,11 @@ import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   ANALYTICS_METRICS,
-  ANALYTICS_METRIC_LABELS,
+  ANALYTICS_METRIC_LABELS_ZH,
   type AnalyticsMetricKey,
   type AnalyticsMetricTotals,
 } from '@shared/api.interface';
 import { formatCount } from './analytics-format';
-import { tr } from '@/lib/admin-i18n';
 
 interface AnalyticsDeltaProps {
   delta: number | null;
@@ -35,7 +34,7 @@ const AnalyticsDelta: React.FC<AnalyticsDeltaProps> = ({ delta }) => {
         <ArrowDownRight className="size-3" aria-hidden="true" />
       )}
       {Math.abs(delta).toFixed(1)}%
-      <span className="sr-only">{tr('较上一周期')}{isUp ? tr('上升') : tr('下降')}</span>
+      <span className="sr-only">较上一周期{isUp ? '上升' : '下降'}</span>
     </span>
   );
 };
@@ -54,7 +53,7 @@ const AnalyticsMetricSelector: React.FC<AnalyticsMetricSelectorProps> = ({
   onSelect,
 }) => {
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" role="group" aria-label={tr("选择趋势指标")}>
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" role="group" aria-label="选择趋势指标">
       {ANALYTICS_METRICS.map((key: AnalyticsMetricKey) => {
         const isSelected: boolean = selected === key;
         return (
@@ -76,7 +75,7 @@ const AnalyticsMetricSelector: React.FC<AnalyticsMetricSelectorProps> = ({
                 isSelected ? 'font-medium text-primary' : 'text-muted-foreground',
               )}
             >
-              {ANALYTICS_METRIC_LABELS[key]}
+              {ANALYTICS_METRIC_LABELS_ZH[key]}
             </span>
             <span
               className={cn(

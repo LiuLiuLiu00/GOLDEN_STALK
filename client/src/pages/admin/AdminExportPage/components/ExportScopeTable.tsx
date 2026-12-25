@@ -1,7 +1,6 @@
 import React from 'react';
 import { Table, type TableColumnsType } from '@lark-apaas/client-toolkit/antd-table';
 import type { AdminExportTable } from '@shared/api.interface';
-import { tr } from '@/lib/admin-i18n';
 
 interface ExportScopeTableProps {
   tables: AdminExportTable[];
@@ -16,7 +15,7 @@ function formatBytes(bytes: number): string {
 
 const columns: TableColumnsType<AdminExportTable> = [
   {
-    title: tr('数据表'),
+    title: '数据表',
     dataIndex: 'tableName',
     key: 'tableName',
     fixed: 'left',
@@ -31,7 +30,7 @@ const columns: TableColumnsType<AdminExportTable> = [
     ),
   },
   {
-    title: tr('包含内容'),
+    title: '包含内容',
     dataIndex: 'description',
     key: 'description',
     width: 300,
@@ -42,7 +41,7 @@ const columns: TableColumnsType<AdminExportTable> = [
     ),
   },
   {
-    title: tr('字段'),
+    title: '字段',
     dataIndex: 'columnCount',
     key: 'columnCount',
     width: 76,
@@ -52,7 +51,7 @@ const columns: TableColumnsType<AdminExportTable> = [
     ),
   },
   {
-    title: tr('行数'),
+    title: '行数',
     dataIndex: 'rowCount',
     key: 'rowCount',
     width: 96,
@@ -64,7 +63,7 @@ const columns: TableColumnsType<AdminExportTable> = [
     ),
   },
   {
-    title: tr('占用空间'),
+    title: '占用空间',
     dataIndex: 'sizeBytes',
     key: 'sizeBytes',
     width: 100,

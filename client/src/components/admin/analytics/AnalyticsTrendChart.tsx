@@ -3,12 +3,11 @@ import ReactECharts from 'echarts-for-react';
 import type { EChartsOption } from 'echarts';
 import { Activity } from 'lucide-react';
 import {
-  ANALYTICS_METRIC_LABELS,
+  ANALYTICS_METRIC_LABELS_ZH,
   type AnalyticsMetricKey,
   type AnalyticsTrendPoint,
 } from '@shared/api.interface';
 import AnalyticsEmptyState from './AnalyticsEmptyState';
-import { tr } from '@/lib/admin-i18n';
 
 const CURRENT_COLOR = '#8c422c';
 const PREVIOUS_COLOR = '#d2a756';
@@ -33,7 +32,7 @@ const AnalyticsTrendChart: React.FC<AnalyticsTrendChartProps> = ({ trend, metric
     const chartOption: EChartsOption = {
       color: [CURRENT_COLOR, PREVIOUS_COLOR],
       tooltip: { trigger: 'axis' },
-      legend: { bottom: 0, type: 'scroll', data: [tr('当前周期'), tr('上一周期')] },
+      legend: { bottom: 0, type: 'scroll', data: ['当前周期', '上一周期'] },
       grid: { left: '3%', right: '4%', top: 24, bottom: '20%', containLabel: true },
       xAxis: {
         type: 'category',
@@ -44,7 +43,7 @@ const AnalyticsTrendChart: React.FC<AnalyticsTrendChartProps> = ({ trend, metric
       yAxis: { type: 'value', minInterval: 1 },
       series: [
         {
-          name: tr('当前周期'),
+          name: '当前周期',
           type: 'line',
           smooth: true,
           showSymbol: false,
@@ -53,7 +52,7 @@ const AnalyticsTrendChart: React.FC<AnalyticsTrendChartProps> = ({ trend, metric
           data: currentData,
         },
         {
-          name: tr('上一周期'),
+          name: '上一周期',
           type: 'line',
           smooth: true,
           showSymbol: false,
@@ -71,8 +70,8 @@ const AnalyticsTrendChart: React.FC<AnalyticsTrendChartProps> = ({ trend, metric
       <div className="flex h-[340px] items-center justify-center">
         <AnalyticsEmptyState
           icon={Activity}
-          title={`${tr('暂无')}${ANALYTICS_METRIC_LABELS[metric].toLowerCase()}${tr('数据')}`}
-          description={tr("所选时间范围内还没有对应的访问记录。")}
+          title={`暂无${ANALYTICS_METRIC_LABELS_ZH[metric]}数据`}
+          description="所选时间范围内还没有对应的访问记录。"
         />
       </div>
     );

@@ -29,7 +29,6 @@ import { Switch } from '@/components/ui/switch';
 import { useUpdateProduct } from '@/hooks/use-admin';
 import { getApiErrorMessage } from '@/lib/api-error';
 import type { Product, UpdateProductRequest } from '@shared/api.interface';
-import { tr } from '@/lib/admin-i18n';
 
 const PRICE_PATTERN = /^\d+(\.\d{1,2})?$/;
 const STOCK_PATTERN = /^\d+$/;
@@ -37,18 +36,18 @@ const STOCK_PATTERN = /^\d+$/;
 const productSchema = z.object({
   price: z
     .string()
-    .refine((value) => PRICE_PATTERN.test(value.trim()), tr('请输入有效价格，最多两位小数'))
+    .refine((value) => PRICE_PATTERN.test(value.trim()), '请输入有效价格，最多两位小数')
     .refine((value) => {
       const amount = Number(value.trim());
       return Number.isFinite(amount) && amount >= 10 && amount <= 100000;
-    }, tr('价格需在 10–100000 美元之间')),
+    }, '价格需在 10–100000 美元之间'),
   stock: z
     .string()
-    .refine((value) => STOCK_PATTERN.test(value.trim()), tr('请输入整数库存'))
+    .refine((value) => STOCK_PATTERN.test(value.trim()), '请输入整数库存')
     .refine((value) => {
       const amount = Number(value.trim());
       return amount >= 0 && amount <= 999;
-    }, tr('库存需在 0–999 之间')),
+    }, '库存需在 0–999 之间'),
   isActive: z.boolean(),
   featured: z.boolean(),
 });
@@ -102,10 +101,10 @@ const ProductEditDialog: React.FC<ProductEditDialogProps> = ({
     };
     try {
       await updateProduct.mutateAsync({ id: product.id, body });
-      toast.success(tr('商品已更新'));
+      toast.success('商品已更新');
       onOpenChange(false);
     } catch (error) {
-      setSubmitError(getApiErrorMessage(error, tr('更新失败')));
+      setSubmitError(getApiErrorMessage(error, '更新失败'));
     }
   };
 
@@ -113,7 +112,7 @@ const ProductEditDialog: React.FC<ProductEditDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{tr('编辑作品')}</DialogTitle>
+          <DialogTitle>编辑作品</DialogTitle>
           <DialogDescription>{product.name}</DialogDescription>
         </DialogHeader>
 
@@ -133,7 +132,7 @@ const ProductEditDialog: React.FC<ProductEditDialogProps> = ({
                 render={({ field }) => (
                   <FormItem className="min-w-0 flex-1">
                     <FormLabel>
-                      {tr('价格（美元）')} <span aria-hidden="true" className="text-destructive">*</span>
+                      价格（美元） <span aria-hidden="true" className="text-destructive">*</span>
                     </FormLabel>
                     <FormControl>
                       <Input
@@ -155,7 +154,7 @@ const ProductEditDialog: React.FC<ProductEditDialogProps> = ({
                 render={({ field }) => (
                   <FormItem className="min-w-0 flex-1">
                     <FormLabel>
-                      {tr('库存')} <span aria-hidden="true" className="text-destructive">*</span>
+                      库存 <span aria-hidden="true" className="text-destructive">*</span>
                     </FormLabel>
                     <FormControl>
                       <Input
@@ -179,9 +178,9 @@ const ProductEditDialog: React.FC<ProductEditDialogProps> = ({
               render={({ field }) => (
                 <FormItem className="flex flex-row items-center justify-between gap-3 space-y-0 rounded-lg border border-border bg-muted/40 px-3 py-2.5">
                   <div className="min-w-0 space-y-0.5">
-                    <FormLabel>{tr('上架销售')}</FormLabel>
+                    <FormLabel>上架销售</FormLabel>
                     <FormDescription className="text-xs">
-                      {tr('关闭后该作品不在前台展示。')}
+                      关闭后该作品不在前台展示。
                     </FormDescription>
                   </div>
                   <FormControl>
@@ -197,9 +196,9 @@ const ProductEditDialog: React.FC<ProductEditDialogProps> = ({
               render={({ field }) => (
                 <FormItem className="flex flex-row items-center justify-between gap-3 space-y-0 rounded-lg border border-border bg-muted/40 px-3 py-2.5">
                   <div className="min-w-0 space-y-0.5">
-                    <FormLabel>{tr('首页精选')}</FormLabel>
+                    <FormLabel>首页精选</FormLabel>
                     <FormDescription className="text-xs">
-                      {tr('开启后优先展示在精选系列。')}
+                      开启后优先展示在精选系列。
                     </FormDescription>
                   </div>
                   <FormControl>
@@ -212,14 +211,14 @@ const ProductEditDialog: React.FC<ProductEditDialogProps> = ({
             <DialogFooter className="gap-2">
               <DialogClose asChild>
                 <Button type="button" variant="outline" disabled={updateProduct.isPending}>
-                  {tr('取消')}
+                  取消
                 </Button>
               </DialogClose>
               <Button type="submit" disabled={updateProduct.isPending}>
                 {updateProduct.isPending ? (
                   <Loader2 className="size-4 animate-spin" />
                 ) : null}
-                {updateProduct.isPending ? tr('保存中…') : tr('保存更改')}
+                {updateProduct.isPending ? '保存中…' : '保存更改'}
               </Button>
             </DialogFooter>
           </form>

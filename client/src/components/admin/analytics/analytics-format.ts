@@ -1,7 +1,6 @@
 import dayjs from 'dayjs';
-import { tr } from '@/lib/admin-i18n';
 import {
-  DEVICE_TYPE_LABELS,
+  DEVICE_TYPE_LABELS_ZH,
   type AnalyticsRangeDays,
 } from '@shared/api.interface';
 
@@ -27,8 +26,8 @@ export function formatRefreshTime(iso: string): string {
 }
 
 export function formatRangeLabel(days: AnalyticsRangeDays): string {
-  if (days === 180) return tr('近半年');
-  return `${tr('过去')} ${days} ${tr('天')}`;
+  if (days === 180) return '近半年';
+  return `过去 ${days} 天`;
 }
 
 export function formatConversionRate(numerator: number, denominator: number): string {
@@ -37,8 +36,8 @@ export function formatConversionRate(numerator: number, denominator: number): st
 }
 
 export function deviceTypeLabel(value: string): string {
-  if (value === 'desktop') return DEVICE_TYPE_LABELS.desktop;
-  if (value === 'mobile') return DEVICE_TYPE_LABELS.mobile;
-  if (value === 'tablet') return DEVICE_TYPE_LABELS.tablet;
+  if (value === 'desktop') return DEVICE_TYPE_LABELS_ZH.desktop;
+  if (value === 'mobile') return DEVICE_TYPE_LABELS_ZH.mobile;
+  if (value === 'tablet') return DEVICE_TYPE_LABELS_ZH.tablet;
   return value;
 }
