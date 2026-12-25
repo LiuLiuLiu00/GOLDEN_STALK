@@ -251,14 +251,60 @@ async function isPublished(target) {
   }
 }
 
+const randomBetween = (min, max) => min + Math.random() * (max - min);
+
+async function humanMove(target, x, y) {
+  const steps = 14 + Math.floor(Math.random() * 12);
+  await target.mouse.move(x, y, { steps });
+  await target.waitForTimeout(randomBetween(120, 260));
+}
+
+async function humanClickAt(target, x, y) {
+  await humanMove(target, x, y);
+  await target.mouse.down();
+  await target.waitForTimeout(randomBetween(45, 95));
+  await target.mouse.up();
+  await target.waitForTimeout(randomBetween(180, 360));
+}
+
+async function humanClick(target, locator) {
+  await (locator.scrollIntoViewIfNeeded ? locator.scrollIntoViewIfNeeded().catch(() => undefined) : Promise.resolve());
+  await target.waitForTimeout(randomBetween(160, 320));
+  const box = await locator.boundingBox();
+  if (!box) {
+    throw new Error('目标元素不可见，无法点击');
+  }
+  const x = box.x + box.width * randomBetween(0.35, 0.65);
+  const y = box.y + box.height * randomBetween(0.35, 0.65);
+  await humanClickAt(target, x, y);
+  return { x, y };
+}
+
+async function moveToViewportCenter(target, offsetX = 0, offsetY = 0) {
+  try {
+    const size = await target.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+    await humanMove(target, size.width * 0.5 + offsetX, size.height * 0.45 + offsetY);
+  } catch (e) {
+    /* ignore */
+  }
+}
+
 async function clickPublish(target) {
   const host = target.locator('xhs-publish-btn').first();
   await host.waitFor({ state: 'attached', timeout: 15000 });
+  await host.scrollIntoViewIfNeeded().catch(() => undefined);
   const box = await host.boundingBox();
   if (!box) {
     throw new Error('未找到发布按钮区域（可能页面结构已变化）');
   }
-  await target.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.45);
+  const x = box.x + box.width * 0.6;
+  const y = box.y + box.height * 0.45;
+  await humanMove(target, x, y);
+  await target.waitForTimeout(450);
+  await target.mouse.down();
+  await target.waitForTimeout(randomBetween(55, 110));
+  await target.mouse.up();
+  await target.waitForTimeout(250);
 }
 
 async function execute(payload) {
@@ -318,6 +364,7 @@ async function execute(payload) {
     update('opening', '打开小红书创作服务平台发布页…');
     await target.goto(PUBLISH_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await target.waitForTimeout(2500);
+    await moveToViewportCenter(target);
 
     if (await isLoginPage(target)) {
       const qrSwitch = target.locator('.login-box-container img, .sso-login-wrapper img').first();
@@ -345,14 +392,30 @@ async function execute(payload) {
       await target.waitForTimeout(2500);
     }
 
-    await target.evaluate(
-      "(() => { const tabs = Array.from(document.querySelectorAll('.creator-tab')); const tab = tabs.find((item) => (item.innerText || '').includes('上传图文') && item.getBoundingClientRect().left > 0); if (tab) tab.click(); })()",
-    );
-    await target.waitForTimeout(2000);
+    await moveToViewportCenter(target, -40, -30);
+    const uploadTabPoint = await target.evaluate(() => {
+      const tabs = Array.from(document.querySelectorAll('.creator-tab'));
+      const tab = tabs.find(
+        (item) => (item.innerText || '').includes('上传图文') && item.getBoundingClientRect().left > 0,
+      );
+      if (!tab) return null;
+      const rect = tab.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    });
+    if (uploadTabPoint) {
+      await humanClickAt(target, uploadTabPoint.x, uploadTabPoint.y);
+    } else {
+      await target.evaluate(
+        "(() => { const tabs = Array.from(document.querySelectorAll('.creator-tab')); const tab = tabs.find((item) => (item.innerText || '').includes('上传图文') && item.getBoundingClientRect().left > 0); if (tab) tab.click(); })()",
+      );
+    }
+    await target.waitForTimeout(1800);
 
     update('uploading', '上传图文素材（' + files.length + ' 张图片）…');
     const fileInput = target.locator('input[type="file"][accept*="jpg"]').first();
     await fileInput.waitFor({ state: 'attached', timeout: 30000 });
+    await moveToViewportCenter(target, 20, -70);
+    await target.waitForTimeout(250);
     await fileInput.setInputFiles(files);
     await target.waitForTimeout(5000);
 
@@ -361,7 +424,7 @@ async function execute(payload) {
       (await knowButton.count().catch(() => 0)) > 0 &&
       (await knowButton.isVisible().catch(() => false))
     ) {
-      await knowButton.click({ timeout: 3000 }).catch(() => undefined);
+      await humanClick(target, knowButton).catch(() => undefined);
       await target.waitForTimeout(600);
     }
 
@@ -374,8 +437,10 @@ async function execute(payload) {
 
     update('filling', '填写标题与正文…');
     const title = Array.from(payload.title.trim()).slice(0, 20).join('');
-    await titleInput.click();
-    await titleInput.fill(title);
+    await humanClick(target, titleInput);
+    await target.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A').catch(() => undefined);
+    await target.waitForTimeout(150);
+    await target.keyboard.type(title, { delay: randomBetween(55, 95) });
     await target.waitForTimeout(600);
 
     const editor = target.locator('.tiptap, #post-textarea, .ql-editor, [contenteditable="true"]').first();
@@ -384,8 +449,8 @@ async function execute(payload) {
     } catch (e) {
       throw new Error('未找到正文输入框：页面结构可能已变化');
     }
-    await editor.click();
-    await target.keyboard.type(payload.body.trim(), { delay: 8 });
+    await humanClick(target, editor);
+    await target.keyboard.type(payload.body.trim(), { delay: 10 });
     await target.waitForTimeout(600);
 
     for (const rawTag of payload.tags) {
@@ -584,4 +649,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { listProfileProcessPids, closeStaleChrome };
+module.exports = { listProfileProcessPids, closeStaleChrome, humanMove, humanClick, humanClickAt, moveToViewportCenter };
