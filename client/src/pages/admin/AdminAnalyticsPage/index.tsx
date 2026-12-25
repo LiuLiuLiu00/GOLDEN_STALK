@@ -22,6 +22,7 @@ import {
 } from '@/components/admin/analytics/AnalyticsRankCards';
 import AnalyticsRealtimeCard from '@/components/admin/analytics/AnalyticsRealtimeCard';
 import AnalyticsTrendChart from '@/components/admin/analytics/AnalyticsTrendChart';
+import TrafficStatsSection from '@/components/admin/analytics/TrafficStatsSection';
 import {
   formatRangeLabel,
   formatRefreshTime,
@@ -118,6 +119,8 @@ const AdminAnalyticsPage: React.FC = () => {
 
             <AnalyticsRealtimeCard realtime={data.realtime} countries={data.countries} />
           </div>
+
+          <TrafficStatsSection />
 
           <div id="analytics-detail" className="scroll-mt-20 space-y-5 lg:scroll-mt-6">
             <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
