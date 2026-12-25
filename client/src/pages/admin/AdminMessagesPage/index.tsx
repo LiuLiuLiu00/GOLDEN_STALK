@@ -18,9 +18,9 @@ import { getAdminToken } from '@/lib/admin-auth';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { cn } from '@/lib/utils';
 import {
-  CONTACT_TOPIC_LABELS_ZH,
+  CONTACT_TOPIC_LABELS,
   MESSAGE_STATUSES,
-  MESSAGE_STATUS_LABELS_ZH,
+  MESSAGE_STATUS_LABELS,
   type ContactMessage,
   type MessageStatus,
 } from '@shared/api.interface';
@@ -43,7 +43,7 @@ const STATUS_FILTERS: StatusFilterItem[] = [
   { value: 'all', label: tr('全部') },
   ...MESSAGE_STATUSES.map((status: MessageStatus): StatusFilterItem => ({
     value: status,
-    label: MESSAGE_STATUS_LABELS_ZH[status],
+    label: MESSAGE_STATUS_LABELS[status],
   })),
 ];
 
@@ -128,7 +128,7 @@ const AdminMessagesPage: React.FC = () => {
         width: 110,
         render: (_, record) => (
           <span className="text-[12px] text-foreground/85">
-            {CONTACT_TOPIC_LABELS_ZH[record.topic]}
+            {CONTACT_TOPIC_LABELS[record.topic]}
           </span>
         ),
       },

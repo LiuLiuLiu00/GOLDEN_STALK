@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { useAdminOrderActions } from '@/hooks/use-admin';
 import { getApiErrorMessage } from '@/lib/api-error';
 import {
-  SHIPMENT_STATUS_LABELS_ZH,
+  SHIPMENT_STATUS_LABELS,
   type OrderDetail,
 } from '@shared/api.interface';
 import ShipOrderForm from './ShipOrderForm';
@@ -119,7 +119,7 @@ const OrderActionPanel: React.FC<OrderActionPanelProps> = ({ token, order }) => 
               <span className="font-medium">{carrier ?? tr('承运商待更新')}</span>
               {shipment ? (
                 <span className="ml-auto text-[11px] text-muted-foreground">
-                  {SHIPMENT_STATUS_LABELS_ZH[shipment.status]}
+                  {SHIPMENT_STATUS_LABELS[shipment.status]}
                 </span>
               ) : null}
             </div>

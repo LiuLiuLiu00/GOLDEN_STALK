@@ -3,7 +3,7 @@ import ReactECharts from 'echarts-for-react';
 import type { EChartsOption } from 'echarts';
 import { Activity } from 'lucide-react';
 import {
-  ANALYTICS_METRIC_LABELS_ZH,
+  ANALYTICS_METRIC_LABELS,
   type AnalyticsMetricKey,
   type AnalyticsTrendPoint,
 } from '@shared/api.interface';
@@ -71,7 +71,7 @@ const AnalyticsTrendChart: React.FC<AnalyticsTrendChartProps> = ({ trend, metric
       <div className="flex h-[340px] items-center justify-center">
         <AnalyticsEmptyState
           icon={Activity}
-          title={`${tr('暂无')}${ANALYTICS_METRIC_LABELS_ZH[metric]}${tr('数据')}`}
+          title={`${tr('暂无')}${ANALYTICS_METRIC_LABELS[metric].toLowerCase()}${tr('数据')}`}
           description={tr("所选时间范围内还没有对应的访问记录。")}
         />
       </div>

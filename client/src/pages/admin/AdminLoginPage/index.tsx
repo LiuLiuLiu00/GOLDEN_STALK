@@ -21,7 +21,6 @@ import { getAdminToken, setAdminToken } from '@/lib/admin-auth';
 import { getApiErrorMessage } from '@/lib/api-error';
 import type { AdminLoginRequest } from '@shared/api.interface';
 import { tr } from '@/lib/admin-i18n';
-import AdminLangToggle from '@/components/admin/AdminLangToggle';
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, tr('请输入账号')),
@@ -61,9 +60,6 @@ const AdminLoginPage: React.FC = () => {
   return (
     <div className="relative min-h-screen overflow-hidden bg-gallery text-gallery-foreground">
       <div className="gallery-vignette pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="absolute right-5 top-5 z-10">
-        <AdminLangToggle className="border-gallery-foreground/20 bg-gallery-foreground/10" />
-      </div>
       <div className="relative mx-auto grid min-h-screen w-full max-w-[1120px] items-center gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16">
         <div className="hidden lg:block">
           <div className="flex items-center gap-3">

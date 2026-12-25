@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   ANALYTICS_METRICS,
-  ANALYTICS_METRIC_LABELS_ZH,
+  ANALYTICS_METRIC_LABELS,
   type AnalyticsMetricKey,
   type AnalyticsMetricTotals,
 } from '@shared/api.interface';
@@ -76,7 +76,7 @@ const AnalyticsMetricSelector: React.FC<AnalyticsMetricSelectorProps> = ({
                 isSelected ? 'font-medium text-primary' : 'text-muted-foreground',
               )}
             >
-              {ANALYTICS_METRIC_LABELS_ZH[key]}
+              {ANALYTICS_METRIC_LABELS[key]}
             </span>
             <span
               className={cn(

@@ -30,8 +30,6 @@ export interface AgentTask {
   logs: TaskLog[];
   createdAt: string;
   draftId?: string;
-  /** 参考的预制图文 id，生成草稿时沿用其文案与图片 */
-  presetId?: string;
 }
 
 export type DraftStatus = 'pending' | 'approved' | 'rejected' | 'published';
@@ -141,54 +139,6 @@ const DRAFT_TEMPLATES: Record<string, DraftTemplate> = {
   },
 };
 
-export interface PresetPost extends DraftTemplate {
-  id: string;
-  label: string;
-  name: string;
-  audience: string;
-  brief: string;
-}
-
-export const PRESET_POSTS: PresetPost[] = [
-  {
-    id: 'preset-parrot',
-    label: '鹦鹉 · 客厅边柜',
-    name: '客厅边柜留白 · 鹦鹉麦秆画 · 小红书',
-    audience: '喜欢原木风、新中式家居的业主',
-    brief: '以客厅边柜摆场为切口，展示麦秆画「鹦鹉」的层次与手工细节',
-    ...DRAFT_TEMPLATES['task-2041'],
-  },
-  {
-    id: 'preset-rooster',
-    label: '公鸡 · 乔迁送礼',
-    name: '乔迁开业送礼 · 公鸡麦秆画 · 小红书',
-    audience: '有乔迁、开业送礼需求的个人与企业',
-    brief: '围绕乔迁与开业送礼场景，突出「公鸡」题材与「大吉」彩头',
-    ...DRAFT_TEMPLATES['task-2042'],
-  },
-  {
-    id: 'preset-deer',
-    label: '鹿 · 玄关',
-    name: '玄关挂鹿 · 进门第一眼 · 小红书',
-    audience: '刚装修完、玄关墙面还空着的业主',
-    brief: '以玄关正对墙为场景，分享麦秆画「鹿」的远看与近看细节',
-    ...DRAFT_TEMPLATES['task-2043'],
-  },
-  {
-    id: 'preset-horse',
-    label: '奔马 · 玄关',
-    name: '玄关奔马定调 · 小红书',
-    audience: '注重家居风格、有书房装饰需求的用户',
-    brief: '用奔马姿态定调玄关，讲麦秆手工层次与进取彩头',
-    ...DRAFT_TEMPLATES['task-2044'],
-  },
-];
-
-export const DEFAULT_PRESET_POST_ID = 'preset-deer';
-
-export const getPresetPost = (presetId?: string): PresetPost | undefined =>
-  PRESET_POSTS.find((post) => post.id === presetId);
-
 const FALLBACK_TEMPLATE: DraftTemplate = {
   title: '麦秆画手作故事：来自田野的东方美学',
   body:
@@ -217,7 +167,6 @@ const initialTasks: AgentTask[] = [
     ],
     createdAt: '今天 09:32',
     draftId: 'draft-101',
-    presetId: 'preset-parrot',
   },
   {
     id: 'task-2042',
@@ -231,7 +180,6 @@ const initialTasks: AgentTask[] = [
     stages: pendingStages(),
     logs: [{ time: '09:40:02', text: tr('任务已创建，等待启动') }],
     createdAt: '今天 09:40',
-    presetId: 'preset-rooster',
   },
   {
     id: 'task-2043',
@@ -250,7 +198,6 @@ const initialTasks: AgentTask[] = [
       { time: '09:46:55', text: tr('任务已暂停，等待人工继续') },
     ],
     createdAt: '今天 09:45',
-    presetId: 'preset-deer',
   },
   {
     id: 'task-2044',
@@ -270,7 +217,6 @@ const initialTasks: AgentTask[] = [
       { time: '09:50:44', text: tr('执行失败：数据源限流，请稍后重试') },
     ],
     createdAt: '今天 09:50',
-    presetId: 'preset-horse',
   },
 ];
 
@@ -407,7 +353,7 @@ const clearTimer = (taskId: string): void => {
 };
 
 const buildDraft = (task: AgentTask): AgentDraft => {
-  const template = getPresetPost(task.presetId) ?? DRAFT_TEMPLATES[task.id] ?? {
+  const template = DRAFT_TEMPLATES[task.id] ?? {
     ...FALLBACK_TEMPLATE,
     title: `${task.name} · 图文草稿`,
     platform: task.platform,
@@ -527,7 +473,6 @@ export const createTask = (input: {
   style?: string;
   audience: string;
   brief: string;
-  presetId?: string;
 }): string => {
   const id = `task-${Date.now()}`;
   const style =
@@ -552,7 +497,6 @@ export const createTask = (input: {
       },
     ],
     createdAt: '刚刚',
-    presetId: input.presetId,
   };
   emit({ tasks: [task, ...state.tasks], drafts: state.drafts });
   return id;

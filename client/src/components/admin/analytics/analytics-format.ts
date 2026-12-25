@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { tr } from '@/lib/admin-i18n';
 import {
-  DEVICE_TYPE_LABELS_ZH,
+  DEVICE_TYPE_LABELS,
   type AnalyticsRangeDays,
 } from '@shared/api.interface';
 
@@ -37,8 +37,8 @@ export function formatConversionRate(numerator: number, denominator: number): st
 }
 
 export function deviceTypeLabel(value: string): string {
-  if (value === 'desktop') return DEVICE_TYPE_LABELS_ZH.desktop;
-  if (value === 'mobile') return DEVICE_TYPE_LABELS_ZH.mobile;
-  if (value === 'tablet') return DEVICE_TYPE_LABELS_ZH.tablet;
+  if (value === 'desktop') return DEVICE_TYPE_LABELS.desktop;
+  if (value === 'mobile') return DEVICE_TYPE_LABELS.mobile;
+  if (value === 'tablet') return DEVICE_TYPE_LABELS.tablet;
   return value;
 }

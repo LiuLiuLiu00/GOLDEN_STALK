@@ -15,6 +15,8 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
+import { ConfigProvider } from 'antd';
+import enUS from 'antd/locale/en_US';
 import { toast } from 'sonner';
 import { logger } from '@lark-apaas/client-toolkit/logger';
 import { Button } from '@/components/ui/button';
@@ -24,7 +26,6 @@ import { clearAdminToken, getAdminToken } from '@/lib/admin-auth';
 import { useAgentDemo } from '@/lib/agent-demo-store';
 import { cn } from '@/lib/utils';
 import AdminContentSkeleton from '../components/AdminContentSkeleton';
-import AdminLangToggle from '@/components/admin/AdminLangToggle';
 import { tr } from '@/lib/admin-i18n';
 
 interface AdminNavItem {
@@ -142,12 +143,6 @@ const AdminLayout: React.FC = () => {
             </div>
           ) : null}
 
-          <div className="flex items-center justify-between px-3 py-1.5">
-            <span className="text-[11px] tracking-wide text-sidebar-foreground/55">
-              {tr('语言')}
-            </span>
-            <AdminLangToggle />
-          </div>
           <Link
             to="/"
             className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
@@ -184,7 +179,6 @@ const AdminLayout: React.FC = () => {
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-            <AdminLangToggle compact />
             <Button
               type="button"
               variant="ghost"
@@ -240,7 +234,9 @@ const AdminLayout: React.FC = () => {
         </header>
 
         <main className="min-w-0 flex-1 px-5 py-6 lg:px-8">
-          {isLoading ? <AdminContentSkeleton /> : <Outlet />}
+          <ConfigProvider locale={enUS}>
+            {isLoading ? <AdminContentSkeleton /> : <Outlet />}
+          </ConfigProvider>
         </main>
       </div>
     </div>

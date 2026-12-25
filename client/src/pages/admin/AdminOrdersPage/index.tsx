@@ -20,9 +20,9 @@ import { getAdminToken } from '@/lib/admin-auth';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { cn } from '@/lib/utils';
 import {
-  FULFILLMENT_STATUS_LABELS_ZH,
+  FULFILLMENT_STATUS_LABELS,
   ORDER_STATUSES,
-  ORDER_STATUS_LABELS_ZH,
+  ORDER_STATUS_LABELS,
   formatUsdExact,
   type AdminOrderSummary,
   type OrderStatus,
@@ -44,7 +44,7 @@ const STATUS_FILTERS: StatusFilterItem[] = [
   { value: 'all', label: tr('全部') },
   ...ORDER_STATUSES.map((status): StatusFilterItem => ({
     value: status,
-    label: ORDER_STATUS_LABELS_ZH[status],
+    label: ORDER_STATUS_LABELS[status],
   })),
 ];
 
@@ -103,7 +103,7 @@ const orderColumns: TableColumnsType<AdminOrderSummary> = [
     width: 90,
     render: (_, record) => (
       <span className="text-[12px] text-foreground/85">
-        {FULFILLMENT_STATUS_LABELS_ZH[record.fulfillmentStatus]}
+        {FULFILLMENT_STATUS_LABELS[record.fulfillmentStatus]}
       </span>
     ),
   },
@@ -112,7 +112,7 @@ const orderColumns: TableColumnsType<AdminOrderSummary> = [
     dataIndex: 'status',
     key: 'status',
     width: 130,
-    render: (_, record) => <OrderStatusBadge status={record.status} locale="zh" />,
+    render: (_, record) => <OrderStatusBadge status={record.status} />,
   },
   {
     title: tr('下单时间'),

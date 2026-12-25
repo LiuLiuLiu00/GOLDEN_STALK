@@ -35,6 +35,12 @@ export const FULFILLMENT_STATUSES = ['unfulfilled', 'processing', 'shipped', 'de
 export type FulfillmentStatus = (typeof FULFILLMENT_STATUSES)[number];
 export const isFulfillmentStatus = (value: string): value is FulfillmentStatus =>
   (FULFILLMENT_STATUSES as readonly string[]).includes(value);
+export const FULFILLMENT_STATUS_LABELS: Record<FulfillmentStatus, string> = {
+  unfulfilled: 'Not shipped',
+  processing: 'Preparing',
+  shipped: 'Shipped',
+  delivered: 'Delivered',
+};
 export const FULFILLMENT_STATUS_LABELS_ZH: Record<FulfillmentStatus, string> = {
   unfulfilled: '未发货',
   processing: '备货中',
@@ -46,6 +52,11 @@ export const SHIPMENT_STATUSES = ['label_created', 'in_transit', 'delivered'] as
 export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
 export const isShipmentStatus = (value: string): value is ShipmentStatus =>
   (SHIPMENT_STATUSES as readonly string[]).includes(value);
+export const SHIPMENT_STATUS_LABELS: Record<ShipmentStatus, string> = {
+  label_created: 'Label created',
+  in_transit: 'In transit',
+  delivered: 'Delivered',
+};
 export const SHIPMENT_STATUS_LABELS_ZH: Record<ShipmentStatus, string> = {
   label_created: '已创建运单',
   in_transit: '运输中',
@@ -352,6 +363,12 @@ export const ANALYTICS_METRICS = [
   'events',
 ] as const;
 export type AnalyticsMetricKey = (typeof ANALYTICS_METRICS)[number];
+export const ANALYTICS_METRIC_LABELS: Record<AnalyticsMetricKey, string> = {
+  newVisitors: 'New visitors',
+  activeVisitors: 'Active visitors',
+  pageViews: 'Page views',
+  events: 'Events',
+};
 export const ANALYTICS_METRIC_LABELS_ZH: Record<AnalyticsMetricKey, string> = {
   newVisitors: '新访客数',
   activeVisitors: '活跃访客',
@@ -374,6 +391,18 @@ export const ANALYTICS_EVENT_TYPES = [
 export type AnalyticsEventType = (typeof ANALYTICS_EVENT_TYPES)[number];
 export const isAnalyticsEventType = (value: string): value is AnalyticsEventType =>
   (ANALYTICS_EVENT_TYPES as readonly string[]).includes(value);
+export const ANALYTICS_EVENT_LABELS: Record<AnalyticsEventType, string> = {
+  page_view: 'Page view',
+  product_view: 'Product view',
+  add_to_cart: 'Add to cart',
+  begin_checkout: 'Begin checkout',
+  order_created: 'Order created',
+  payment_completed: 'Payment completed',
+  product_purchased: 'Product purchased',
+  contact_submit: 'Contact submit',
+  studio_generate: 'Studio generate',
+  concierge_open: 'Concierge open',
+};
 export const ANALYTICS_EVENT_LABELS_ZH: Record<AnalyticsEventType, string> = {
   page_view: '页面浏览',
   product_view: '商品浏览',
@@ -399,6 +428,15 @@ export const TRAFFIC_CHANNELS = [
 export type TrafficChannel = (typeof TRAFFIC_CHANNELS)[number];
 export const isTrafficChannel = (value: string): value is TrafficChannel =>
   (TRAFFIC_CHANNELS as readonly string[]).includes(value);
+export const TRAFFIC_CHANNEL_LABELS: Record<TrafficChannel, string> = {
+  organic_search: 'Organic search',
+  paid_search: 'Paid search',
+  social: 'Social',
+  ai_assistant: 'AI assistant',
+  email: 'Email',
+  referral: 'Referral',
+  direct: 'Direct',
+};
 export const TRAFFIC_CHANNEL_LABELS_ZH: Record<TrafficChannel, string> = {
   organic_search: '自然搜索',
   paid_search: '付费搜索',
@@ -411,6 +449,11 @@ export const TRAFFIC_CHANNEL_LABELS_ZH: Record<TrafficChannel, string> = {
 
 export const DEVICE_TYPES = ['desktop', 'mobile', 'tablet'] as const;
 export type DeviceType = (typeof DEVICE_TYPES)[number];
+export const DEVICE_TYPE_LABELS: Record<DeviceType, string> = {
+  desktop: 'Desktop',
+  mobile: 'Mobile',
+  tablet: 'Tablet',
+};
 export const DEVICE_TYPE_LABELS_ZH: Record<DeviceType, string> = {
   desktop: '桌面端',
   mobile: '移动端',
@@ -482,6 +525,12 @@ export const MESSAGE_STATUSES = ['new', 'read', 'replied', 'archived'] as const;
 export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
 export const isMessageStatus = (value: string): value is MessageStatus =>
   (MESSAGE_STATUSES as readonly string[]).includes(value);
+export const MESSAGE_STATUS_LABELS: Record<MessageStatus, string> = {
+  new: 'New',
+  read: 'Read',
+  replied: 'Replied',
+  archived: 'Archived',
+};
 export const MESSAGE_STATUS_LABELS_ZH: Record<MessageStatus, string> = {
   new: '待处理',
   read: '已读',

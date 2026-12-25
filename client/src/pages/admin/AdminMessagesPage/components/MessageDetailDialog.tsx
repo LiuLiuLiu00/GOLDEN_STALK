@@ -46,9 +46,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { useDeleteMessage, useUpdateMessage } from '@/hooks/use-admin';
 import { getApiErrorMessage } from '@/lib/api-error';
 import {
-  CONTACT_TOPIC_LABELS_ZH,
+  CONTACT_TOPIC_LABELS,
   MESSAGE_STATUSES,
-  MESSAGE_STATUS_LABELS_ZH,
+  MESSAGE_STATUS_LABELS,
   isMessageStatus,
   type ContactMessage,
   type MessageStatus,
@@ -197,7 +197,7 @@ const MessageDetailDialog: React.FC<MessageDetailDialogProps> = ({
           <div className="min-w-0 space-y-1">
             <p className="text-[11px] text-muted-foreground">{tr('主题')}</p>
             <p className="text-[13px] text-foreground">
-              {CONTACT_TOPIC_LABELS_ZH[currentMessage.topic]}
+              {CONTACT_TOPIC_LABELS[currentMessage.topic]}
             </p>
           </div>
           <div className="min-w-0 space-y-1">
@@ -263,7 +263,7 @@ const MessageDetailDialog: React.FC<MessageDetailDialogProps> = ({
                     <SelectContent>
                       {MESSAGE_STATUSES.map((value: MessageStatus) => (
                         <SelectItem key={value} value={value}>
-                          {MESSAGE_STATUS_LABELS_ZH[value]}
+                          {MESSAGE_STATUS_LABELS[value]}
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -74,7 +74,7 @@ const recentOrderColumns: TableColumnsType<AdminOrderSummary> = [
     dataIndex: 'status',
     key: 'status',
     width: 122,
-    render: (_, record) => <OrderStatusBadge status={record.status} locale="zh" />,
+    render: (_, record) => <OrderStatusBadge status={record.status} />,
   },
   {
     title: tr('下单时间'),

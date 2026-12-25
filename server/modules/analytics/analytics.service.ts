@@ -21,13 +21,12 @@ import {
 } from '@server/database/schema';
 import { extractPostgresErrorCode } from '@server/common/utils/postgres-error';
 import {
-  ANALYTICS_EVENT_LABELS_ZH,
+  ANALYTICS_EVENT_LABELS,
   ANALYTICS_METRICS,
-  DEVICE_TYPE_LABELS_ZH,
+  DEVICE_TYPE_LABELS,
   SURVEY_SOURCES,
   SURVEY_SOURCE_LABELS,
-  SURVEY_SOURCE_LABELS_ZH,
-  TRAFFIC_CHANNEL_LABELS_ZH,
+  TRAFFIC_CHANNEL_LABELS,
   isAnalyticsEventType,
   isSurveySource,
   isTrafficChannel,
@@ -111,9 +110,9 @@ function emptyTotalsMap(): Map<string, AnalyticsMetricTotals> {
 }
 
 function deviceLabel(value: string): string {
-  if (value === 'mobile') return DEVICE_TYPE_LABELS_ZH.mobile;
-  if (value === 'tablet') return DEVICE_TYPE_LABELS_ZH.tablet;
-  return DEVICE_TYPE_LABELS_ZH.desktop;
+  if (value === 'mobile') return DEVICE_TYPE_LABELS.mobile;
+  if (value === 'tablet') return DEVICE_TYPE_LABELS.tablet;
+  return DEVICE_TYPE_LABELS.desktop;
 }
 
 function percentDelta(current: number, previous: number): number | null {
@@ -415,7 +414,7 @@ export class AnalyticsService {
           return {
             channel: row.channel,
             label: isTrafficChannel(row.channel)
-              ? TRAFFIC_CHANNEL_LABELS_ZH[row.channel]
+              ? TRAFFIC_CHANNEL_LABELS[row.channel]
               : row.channel,
             visitors,
             sessions: asNumber(row.sessions),
@@ -600,7 +599,7 @@ export class AnalyticsService {
         const value = surveyCountMap.get(key) ?? 0;
         return {
           sourceKey: key,
-          label: SURVEY_SOURCE_LABELS_ZH[key],
+          label: SURVEY_SOURCE_LABELS[key],
           count: value,
           share: surveyTotal > 0 ? value / surveyTotal : 0,
         };
@@ -658,7 +657,7 @@ export class AnalyticsService {
           id: row.id,
           eventType,
           label: isAnalyticsEventType(row.eventType)
-            ? ANALYTICS_EVENT_LABELS_ZH[row.eventType]
+            ? ANALYTICS_EVENT_LABELS[row.eventType]
             : row.eventType,
           pagePath: row.pagePath,
           pageTitle: row.pageTitle,
@@ -666,7 +665,7 @@ export class AnalyticsService {
           deviceType: row.deviceType,
           sourceChannel: row.sourceChannel,
           sourceLabel: isTrafficChannel(row.sourceChannel)
-            ? TRAFFIC_CHANNEL_LABELS_ZH[row.sourceChannel]
+            ? TRAFFIC_CHANNEL_LABELS[row.sourceChannel]
             : row.sourceChannel,
           productName: row.productName,
           occurredAt: toDate(row.occurredAt).toISOString(),
