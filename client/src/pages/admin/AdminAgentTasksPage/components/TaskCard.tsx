@@ -26,6 +26,8 @@ import {
 interface TaskCardProps {
   task: AgentTask;
   onShowLogs: (task: AgentTask) => void;
+  selected?: boolean;
+  onSelect?: (task: AgentTask) => void;
 }
 
 const STAGE_ICON: Record<TaskStage['status'], React.ReactNode> = {
@@ -42,11 +44,22 @@ const STAGE_STYLE: Record<TaskStage['status'], string> = {
   failed: 'border-rose-200 bg-rose-50 text-rose-700',
 };
 
-const TaskCard: React.FC<TaskCardProps> = ({ task, onShowLogs }) => {
+const TaskCard: React.FC<TaskCardProps> = ({ task, onShowLogs, selected, onSelect }) => {
   const statusMeta = getTaskStatusMeta(task.status);
 
   return (
-    <div className="rounded-xl border border-card-border bg-card p-5 transition-shadow hover:shadow-sm">
+    <div
+      onClick={(event) => {
+        const target = event.target as HTMLElement | null;
+        if (target && target.closest('a,button')) return;
+        onSelect?.(task);
+      }}
+      className={cn(
+        'rounded-xl border bg-card p-5 transition-shadow hover:shadow-sm',
+        onSelect ? 'cursor-pointer' : '',
+        selected ? 'border-wheat-deep/50 ring-1 ring-wheat-deep/25' : 'border-card-border',
+      )}
+    >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

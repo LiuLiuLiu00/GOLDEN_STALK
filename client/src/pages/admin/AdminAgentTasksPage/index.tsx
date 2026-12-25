@@ -7,7 +7,6 @@ import {
   Loader2,
   PauseCircle,
   Plus,
-  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -20,6 +19,7 @@ import AdminPageHeader from '../components/AdminPageHeader';
 import NewTaskDialog from './components/NewTaskDialog';
 import TaskCard from './components/TaskCard';
 import TaskLogDialog from './components/TaskLogDialog';
+import TaskPipelineBoard from './components/TaskPipelineBoard';
 
 type TaskFilter = TaskStatus | 'all';
 
@@ -37,6 +37,7 @@ const AdminAgentTasksPage: React.FC = () => {
   const [filter, setFilter] = useState<TaskFilter>('all');
   const [newDialogOpen, setNewDialogOpen] = useState(false);
   const [logTask, setLogTask] = useState<AgentTask | null>(null);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
 
   const pendingReviewCount = drafts.filter((draft) => draft.status === 'pending').length;
   const runningCount = tasks.filter((task) => task.status === 'running').length;
@@ -46,6 +47,11 @@ const AdminAgentTasksPage: React.FC = () => {
     () => (filter === 'all' ? tasks : tasks.filter((task) => task.status === filter)),
     [filter, tasks],
   );
+
+  const selectedTask: AgentTask | undefined =
+    tasks.find((task) => task.id === selectedTaskId) ??
+    tasks.find((task) => task.status === 'running') ??
+    tasks[0];
 
   const statCards = [
     {
@@ -102,17 +108,20 @@ const AdminAgentTasksPage: React.FC = () => {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-wheat-deep/20 bg-wheat/10 px-4 py-3 text-[12px] text-foreground/80">
-        <Sparkles className="size-3.5 shrink-0 text-wheat-deep" />
-        <span>人工控制起点：</span>
-        <span className="font-medium">启动任务</span>
-        <span className="text-muted-foreground">→</span>
-        <span>智能体团队自动执行</span>
-        <span className="text-muted-foreground">→</span>
-        <span className="font-medium">你审核图文</span>
-        <span className="text-muted-foreground">→</span>
-        <span>通过后发布</span>
-      </div>
+      {selectedTask ? (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-display text-lg font-medium text-foreground">智能体流程</h2>
+              <span className="text-[11px] text-muted-foreground">点击下方任务卡片可切换查看</span>
+            </div>
+            <span className="max-w-full truncate rounded-sm border border-card-border bg-muted/40 px-2 py-0.5 text-[11px] leading-4 text-muted-foreground">
+              当前：{selectedTask.name}
+            </span>
+          </div>
+          <TaskPipelineBoard task={selectedTask} />
+        </section>
+      ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {statCards.map((card) => (
@@ -167,7 +176,13 @@ const AdminAgentTasksPage: React.FC = () => {
       ) : (
         <div className="space-y-3">
           {filteredTasks.map((task) => (
-            <TaskCard key={task.id} task={task} onShowLogs={setLogTask} />
+            <TaskCard
+              key={task.id}
+              task={task}
+              onShowLogs={setLogTask}
+              selected={task.id === selectedTask?.id}
+              onSelect={(nextTask) => setSelectedTaskId(nextTask.id)}
+            />
           ))}
         </div>
       )}
