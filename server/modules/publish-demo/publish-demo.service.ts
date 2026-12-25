@@ -93,15 +93,7 @@ async function scrollPageToBottom(page: Page): Promise<void> {
     await page.evaluate(() => {
       const scrollEl = (el: Element) => {
         const target = el as HTMLElement;
-        try {
-          if (typeof target.scrollTo === 'function') {
-            target.scrollTo({ top: target.scrollHeight, behavior: 'smooth' });
-          } else {
-            target.scrollTop = target.scrollHeight;
-          }
-        } catch {
-          target.scrollTop = target.scrollHeight;
-        }
+        target.scrollTop = target.scrollHeight;
       };
       const isScroller = (el: Element): boolean => {
         const style = getComputedStyle(el);
@@ -459,13 +451,12 @@ export class PublishDemoService {
         await page.waitForTimeout(600);
         await scrollPageToBottom(page);
         await page.waitForTimeout(180);
-        const picked = await this.clickTopicSuggestion(page, normalized);
-        if (!picked) {
-          await page.keyboard.press('Space');
-          await page.waitForTimeout(250);
-        }
+        await this.moveToTopicSuggestion(page, normalized);
+        await page.waitForTimeout(180);
+        await page.keyboard.press('Space');
+        await page.waitForTimeout(300);
         await scrollPageToBottom(page);
-        await page.waitForTimeout(200);
+        await page.waitForTimeout(150);
       }
       await page.keyboard.press('Escape').catch(() => undefined);
       await page.waitForTimeout(1200);
@@ -599,56 +590,71 @@ export class PublishDemoService {
     throw new Error(`无法打开小红书发布页，请检查本机网络或代理后重试：${reason}`);
   }
 
-  private async clickTopicSuggestion(page: Page, tag: string): Promise<boolean> {
+  private async moveToTopicSuggestion(page: Page, tag: string): Promise<boolean> {
     const keyword = String(tag || '').replace(/^#/, '').trim();
     if (!keyword) return false;
     try {
       const point = await page.evaluate((kw: string) => {
-        const editor = document.querySelector(
-          '.tiptap, #post-textarea, .ql-editor, [contenteditable="true"]',
-        );
-        const nodes = Array.from(document.querySelectorAll('body *'));
-        let bestEl: Element | null = null;
-        let bestArea = Number.POSITIVE_INFINITY;
-        for (const el of nodes) {
-          if (!el || el === editor || (editor && (editor.contains(el) || el.contains(editor)))) continue;
-          if (el.children.length > 3) continue;
-          const rawText = ((el as HTMLElement).textContent || '')
-            .replace(/\s+/g, ' ')
-            .trim();
-          if (!rawText) continue;
-          const text = rawText.replace(/^#+/, '');
-          if (!text.startsWith(kw)) continue;
-          if (rawText.length > 60) continue;
+        const readText = (el: Element) => (el.textContent || '').replace(/\s+/g, ' ').trim();
+        const matchesKeyword = (el: Element) => {
+          const text = readText(el);
+          if (!text.startsWith('#')) return false;
+          const name = text.replace(/^#+/, '').split(/\s+/)[0];
+          return name.startsWith(kw);
+        };
+        let targetEl: Element | null = null;
+        const items = Array.from(document.querySelectorAll('.item')).filter((el) => {
+          if (!matchesKeyword(el)) return false;
           const rect = el.getBoundingClientRect();
-          if (rect.width < 12 || rect.height < 12) continue;
-          if (rect.height > 88 || rect.width > 560) continue;
-          const style = getComputedStyle(el);
-          if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
-            continue;
-          }
-          const area = rect.width * rect.height;
-          if (area < bestArea) {
-            bestArea = area;
-            bestEl = el;
-          }
+          return rect.width > 40 && rect.height > 12 && rect.height < 120;
+        });
+        if (items.length) {
+          targetEl = items.find((el) => el.classList.contains('is-selected')) || items[0];
+        } else {
+          const scoped = Array.from(document.querySelectorAll('body *')).filter((node) => {
+            if (node.children.length > 3) return false;
+            const text = readText(node);
+            if (!text.startsWith('#') || text.length > 60) return false;
+            if (!text.replace(/^#+/, '').startsWith(kw)) return false;
+            const rect = node.getBoundingClientRect();
+            if (rect.width < 12 || rect.height < 12 || rect.height > 88 || rect.width > 560) return false;
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
+              return false;
+            }
+            return true;
+          });
+          scoped.sort((a, b) => {
+            const ra = a.getBoundingClientRect();
+            const rb = b.getBoundingClientRect();
+            return ra.width * ra.height - rb.width * rb.height;
+          });
+          targetEl = scoped[0] || null;
         }
-        if (!bestEl) return null;
-        try {
-          bestEl.scrollIntoView({ block: 'center', inline: 'nearest' });
-        } catch {
-          /* ignore */
+        if (!targetEl) return null;
+        let rect = targetEl.getBoundingClientRect();
+        if (rect.top < 0 || rect.bottom > window.innerHeight) {
+          try {
+            targetEl.scrollIntoView({
+              block: 'center',
+              inline: 'nearest',
+              behavior: 'instant' as ScrollBehavior,
+            });
+          } catch {
+            /* ignore */
+          }
+          rect = targetEl.getBoundingClientRect();
         }
-        const finalRect = bestEl.getBoundingClientRect();
-        if (finalRect.width < 8 || finalRect.height < 8) return null;
+        if (rect.width < 12 || rect.height < 12) return null;
+        if (rect.top < 0 || rect.bottom > window.innerHeight) return null;
         return {
-          x: finalRect.left + Math.min(finalRect.width * 0.35, 80),
-          y: finalRect.top + finalRect.height / 2,
+          x: rect.left + Math.min(rect.width * 0.35, 120),
+          y: rect.top + rect.height / 2,
         };
       }, keyword);
       if (!point) return false;
-      await humanClickAt(page, point.x, point.y);
-      await page.waitForTimeout(300);
+      await humanMove(page, point.x, point.y);
+      await page.waitForTimeout(120);
       return true;
     } catch {
       return false;
