@@ -93,7 +93,8 @@ const humanizeDemoTrend = (trend: AnalyticsTrendPoint[]): AnalyticsTrendPoint[] 
     if (value <= 0) return 0;
     const hashed = hashText(seedKey + ':' + index) / 4294967296;
     const wave = Math.sin(index * 1.35 + (hashText(seedKey) % 360) / 57);
-    const factor = 0.84 + hashed * 0.32 + wave * 0.12;
+    const alternating = index % 2 === 0 ? 0.12 : -0.12;
+    const factor = 0.74 + hashed * 0.36 + wave * 0.16 + alternating;
     return Math.max(1, Math.round(Math.min(value, cap) * factor));
   };
   return trend.map((point, index) => {
