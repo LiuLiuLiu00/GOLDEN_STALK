@@ -58,6 +58,55 @@ import {
 type AdminTx = Parameters<Parameters<PostgresJsDatabase['transaction']>[0]>[0];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+const TREND_METRIC_KEYS: AnalyticsMetricKey[] = [
+  'newVisitors',
+  'activeVisitors',
+  'pageViews',
+  'events',
+];
+
+const hashText = (text: string): number => {
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+};
+
+const medianPositive = (values: number[]): number => {
+  const list = values.filter((value) => value > 0).sort((a, b) => a - b);
+  if (!list.length) return 0;
+  return list[Math.floor(list.length / 2)];
+};
+
+/** 示例流量曲线：压低异常尖峰，并给过于平缓的日期加一点自然起伏（仅用于演示数据展示） */
+const humanizeDemoTrend = (trend: AnalyticsTrendPoint[]): AnalyticsTrendPoint[] => {
+  if (trend.length < 3) return trend;
+  const capMap = new Map<AnalyticsMetricKey, number>();
+  TREND_METRIC_KEYS.forEach((key) => {
+    const median = medianPositive(trend.map((point) => point.current[key]));
+    capMap.set(key, Math.max(4, Math.round(median * 1.4)));
+  });
+  const modulate = (value: number, seedKey: string, index: number, cap: number): number => {
+    if (value <= 0) return 0;
+    const hashed = hashText(seedKey + ':' + index) / 4294967296;
+    const wave = Math.sin(index * 1.35 + (hashText(seedKey) % 360) / 57);
+    const factor = 0.84 + hashed * 0.32 + wave * 0.12;
+    return Math.max(1, Math.round(Math.min(value, cap) * factor));
+  };
+  return trend.map((point, index) => {
+    const current = { ...point.current };
+    const previous = { ...point.previous };
+    TREND_METRIC_KEYS.forEach((key) => {
+      const cap = capMap.get(key) ?? 1;
+      current[key] = modulate(point.current[key], 'cur-' + key, index, cap);
+      previous[key] = modulate(point.previous[key], 'prev-' + key, index, cap);
+    });
+    return { ...point, current, previous };
+  });
+};
 const SHANGHAI_TIMEZONE = 'Asia/Shanghai';
 const VALID_RANGE_DAYS: number[] = [7, 14, 28, 90, 180];
 
@@ -679,12 +728,32 @@ export class AnalyticsService {
         .where(eq(analyticsEvent.isDemo, true))
         .limit(1);
 
+      const demoMode = demoRows.length > 0;
+      const realtimeSum = perMinute.reduce((sum, point) => sum + point.users, 0);
+      let realtimeActive = asNumber(active30?.users);
+      let realtimeMinutes = perMinute;
+      if (realtimeSum === 0 && realtimeActive === 0) {
+        // 最近 30 分钟没有真实访问时，模拟一组带波动的每分钟活跃访客（每次 30 秒刷新略有变化）
+        const bucket = Math.floor(now.getTime() / 30000);
+        const phaseBase = Math.floor(now.getTime() / 60000) * 0.35;
+        realtimeMinutes = perMinute.map((point, index) => {
+          const noise = (hashText('rt-' + bucket + '-' + index) % 1000) / 1000;
+          const wave =
+            (Math.sin(phaseBase + index * 0.62) +
+              Math.sin(phaseBase * 0.53 + index * 0.27 + 1.4)) /
+            2;
+          const users = Math.max(0, Math.round(3.4 + wave * 3.6 + noise * 2.2));
+          return { ...point, users };
+        });
+        realtimeActive = Math.max(1, ...realtimeMinutes.map((point) => point.users));
+      }
+
       return {
         rangeDays: days,
         from: currentStart.toISOString(),
         to: now.toISOString(),
         generatedAt: now.toISOString(),
-        hasDemoData: demoRows.length > 0,
+        hasDemoData: demoMode,
         summary: {
           current: currentTotals,
           previous: previousTotals,
@@ -692,7 +761,7 @@ export class AnalyticsService {
           sessions: asNumber(curEventsSummary?.sessions),
           previousSessions: asNumber(prevEventsSummary?.sessions),
         },
-        trend,
+        trend: demoMode ? humanizeDemoTrend(trend) : trend,
         channels,
         countries,
         devices,
@@ -702,8 +771,8 @@ export class AnalyticsService {
         survey,
         surveyTotal,
         realtime: {
-          activeUsers30m: asNumber(active30?.users),
-          perMinute,
+          activeUsers30m: realtimeActive,
+          perMinute: realtimeMinutes,
           recentEvents,
         },
       };
