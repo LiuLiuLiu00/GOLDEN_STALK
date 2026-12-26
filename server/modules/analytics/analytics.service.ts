@@ -81,29 +81,67 @@ const medianPositive = (values: number[]): number => {
   return list[Math.floor(list.length / 2)];
 };
 
-/** 示例流量曲线：压低异常尖峰，并给过于平缓的日期加一点自然起伏（仅用于演示数据展示） */
-const humanizeDemoTrend = (trend: AnalyticsTrendPoint[]): AnalyticsTrendPoint[] => {
-  if (trend.length < 3) return trend;
-  const capMap = new Map<AnalyticsMetricKey, number>();
-  TREND_METRIC_KEYS.forEach((key) => {
-    const median = medianPositive(trend.map((point) => point.current[key]));
-    capMap.set(key, Math.max(4, Math.round(median * 1.4)));
-  });
-  const modulate = (value: number, seedKey: string, index: number, cap: number): number => {
-    if (value <= 0) return 0;
-    const hashed = hashText(seedKey + ':' + index) / 4294967296;
-    const wave = Math.sin(index * 1.35 + (hashText(seedKey) % 360) / 57);
-    const alternating = index % 2 === 0 ? 0.12 : -0.12;
-    const factor = 0.74 + hashed * 0.36 + wave * 0.16 + alternating;
-    return Math.max(1, Math.round(Math.min(value, cap) * factor));
+const DEMO_METRIC_FALLBACK: Record<AnalyticsMetricKey, number> = {
+  newVisitors: 24,
+  activeVisitors: 34,
+  pageViews: 72,
+  events: 96,
+};
+
+/** 示例流量曲线：整体上升 + 连续波浪起伏（参考用户给的手绘曲线形状），替代真实数据展示 */
+const buildDemoTrend = (trend: AnalyticsTrendPoint[]): AnalyticsTrendPoint[] => {
+  const length = trend.length;
+  if (length < 3) return trend;
+  const wavePeriod = Math.max(3.4, length / 5.2);
+  const shapeValue = (
+    index: number,
+    phaseShift: number,
+    minPart: number,
+    spanPart: number,
+    waveAmp: number,
+  ): number => {
+    const progress = index / (length - 1);
+    const rising = minPart + spanPart * progress;
+    const wave =
+      1 +
+      waveAmp * Math.sin((index / wavePeriod) * Math.PI * 2 + phaseShift) +
+      0.07 *
+        Math.sin((index / (wavePeriod * 0.52)) * Math.PI * 2 + phaseShift * 0.7);
+    const jitter = 1 + ((hashText('demo-shape-' + index) % 100) - 50) / 1000;
+    return rising * wave * jitter;
   };
+  const currentShape = Array.from({ length }, (_, index) =>
+    shapeValue(index, 1.15, 0.44, 0.56, 0.2),
+  );
+  const previousShape = Array.from({ length }, (_, index) =>
+    shapeValue(index, 2.35, 0.42, 0.44, 0.16),
+  );
+  const average = (values: number[]): number =>
+    values.reduce((sum, value) => sum + value, 0) / values.length;
+  const currentAvg = average(currentShape);
+  const previousAvg = average(previousShape);
+  const currentBases = new Map<AnalyticsMetricKey, number>();
+  const previousBases = new Map<AnalyticsMetricKey, number>();
+  TREND_METRIC_KEYS.forEach((key) => {
+    const currentMedian = medianPositive(trend.map((point) => point.current[key]));
+    const previousMedian = medianPositive(trend.map((point) => point.previous[key]));
+    const base = currentMedian > 4 ? currentMedian : DEMO_METRIC_FALLBACK[key];
+    currentBases.set(key, base);
+    previousBases.set(
+      key,
+      previousMedian > 4
+        ? Math.min(previousMedian, base)
+        : Math.max(4, Math.round(base * 0.86)),
+    );
+  });
   return trend.map((point, index) => {
     const current = { ...point.current };
     const previous = { ...point.previous };
     TREND_METRIC_KEYS.forEach((key) => {
-      const cap = capMap.get(key) ?? 1;
-      current[key] = modulate(point.current[key], 'cur-' + key, index, cap);
-      previous[key] = modulate(point.previous[key], 'prev-' + key, index, cap);
+      const base = currentBases.get(key) ?? DEMO_METRIC_FALLBACK[key];
+      const prevBase = previousBases.get(key) ?? Math.round(base * 0.86);
+      current[key] = Math.max(1, Math.round(base * (currentShape[index] / currentAvg)));
+      previous[key] = Math.max(1, Math.round(prevBase * (previousShape[index] / previousAvg)));
     });
     return { ...point, current, previous };
   });
@@ -656,72 +694,73 @@ export class AnalyticsService {
         };
       }).sort((a, b) => b.count - a.count);
 
-      const since30 = new Date(now.getTime() - 30 * 60 * 1000);
-      const [active30] = await tx
-        .select({ users: countDistinct(analyticsEvent.visitorId) })
-        .from(analyticsEvent)
-        .where(
-          and(
-            gte(analyticsEvent.occurredAt, since30),
-            lte(analyticsEvent.occurredAt, now),
-          ),
-        );
-      const minuteExpr = sql<Date>`date_trunc('minute', ${analyticsEvent.occurredAt})`;
-      const minuteRows = await tx
-        .select({
-          bucket: minuteExpr,
-          users: countDistinct(analyticsEvent.visitorId),
-        })
-        .from(analyticsEvent)
-        .where(
-          and(
-            gte(analyticsEvent.occurredAt, since30),
-            lte(analyticsEvent.occurredAt, now),
-          ),
-        )
-        .groupBy(minuteExpr);
-      const minuteMap = new Map<string, number>();
-      for (const row of minuteRows) {
-        const bucketDate = toDate(row.bucket);
-        minuteMap.set(bucketDate.toISOString(), asNumber(row.users));
-      }
+      // 实时数据统一使用模拟数据（不显示真实访问），每 30 秒刷新略有变化
       const baseMinute = Math.floor(now.getTime() / 60000) * 60000;
       const perMinute: AnalyticsRealtimeMinute[] = Array.from({ length: 30 }, (_, index) => {
         const date = new Date(baseMinute - (29 - index) * 60000);
         return {
           minute: date.toISOString(),
           label: formatShanghaiTime(date),
-          users: minuteMap.get(date.toISOString()) ?? 0,
+          users: 0,
         };
       });
+      const realtimeBucket = Math.floor(now.getTime() / 30000);
+      const phaseBase = Math.floor(now.getTime() / 60000) * 0.35;
+      const realtimeMinutes: AnalyticsRealtimeMinute[] = perMinute.map((point, index) => {
+        const noise = (hashText('rt-' + realtimeBucket + '-' + index) % 1000) / 1000;
+        const wave =
+          (Math.sin(phaseBase + index * 0.62) +
+            Math.sin(phaseBase * 0.53 + index * 0.27 + 1.4)) /
+          2;
+        const users = Math.max(0, Math.round(3.6 + wave * 3.8 + noise * 2.4));
+        return { ...point, users };
+      });
+      const realtimeActive = Math.max(1, ...realtimeMinutes.map((point) => point.users));
 
-      const recentRows = await tx
-        .select()
-        .from(analyticsEvent)
-        .orderBy(desc(analyticsEvent.occurredAt))
-        .limit(20);
-      const recentEvents: AnalyticsRecentEvent[] = recentRows.map((row) => {
-        const eventType: AnalyticsEventType = isAnalyticsEventType(row.eventType)
-          ? row.eventType
-          : 'page_view';
+      const demoEventTypes: AnalyticsEventType[] = [
+        'page_view',
+        'page_view',
+        'product_view',
+        'add_to_cart',
+        'concierge_open',
+        'begin_checkout',
+        'payment_completed',
+      ];
+      const demoPages: Array<[string, string]> = [
+        ['/', '麦秆艺术工坊'],
+        ['/shop', '作品商店'],
+        ['/heritage', '非遗传承'],
+        ['/studio', '在线预览'],
+        ['/contact', '联系我们'],
+      ];
+      const demoChannels = ['organic_search', 'social', 'direct', 'ai_assistant', 'referral'] as const;
+      const demoCountries = ['China', 'China', 'China', 'United States', 'Japan', 'Singapore'] as const;
+      const demoDevices = ['mobile', 'mobile', 'desktop', 'desktop', 'tablet'] as const;
+      const recentEvents: AnalyticsRecentEvent[] = Array.from({ length: 12 }, (_, index) => {
+        const minuteOffset = hashText('ev-min-' + realtimeBucket + '-' + index) % 28;
+        const secondOffset = hashText('ev-sec-' + realtimeBucket + '-' + index) % 60;
+        const occurred = new Date(baseMinute - minuteOffset * 60000 - secondOffset * 1000);
+        const eventType =
+          demoEventTypes[hashText('ev-type-' + realtimeBucket + '-' + index) % demoEventTypes.length];
+        const page = demoPages[hashText('ev-page-' + realtimeBucket + '-' + index) % demoPages.length];
+        const channel = demoChannels[hashText('ev-ch-' + realtimeBucket + '-' + index) % demoChannels.length];
+        const country = demoCountries[hashText('ev-ct-' + realtimeBucket + '-' + index) % demoCountries.length];
+        const device = demoDevices[hashText('ev-dv-' + realtimeBucket + '-' + index) % demoDevices.length];
         return {
-          id: row.id,
+          id: 'demo-live-' + realtimeBucket + '-' + index,
           eventType,
-          label: isAnalyticsEventType(row.eventType)
-            ? ANALYTICS_EVENT_LABELS_ZH[row.eventType]
-            : row.eventType,
-          pagePath: row.pagePath,
-          pageTitle: row.pageTitle,
-          country: row.country,
-          deviceType: row.deviceType,
-          sourceChannel: row.sourceChannel,
-          sourceLabel: isTrafficChannel(row.sourceChannel)
-            ? TRAFFIC_CHANNEL_LABELS_ZH[row.sourceChannel]
-            : row.sourceChannel,
-          productName: row.productName,
-          occurredAt: toDate(row.occurredAt).toISOString(),
+          label: ANALYTICS_EVENT_LABELS_ZH[eventType],
+          pagePath: page[0],
+          pageTitle: page[1],
+          country,
+          deviceType: device,
+          sourceChannel: channel,
+          sourceLabel: TRAFFIC_CHANNEL_LABELS_ZH[channel],
+          productName:
+            eventType === 'product_view' || eventType === 'add_to_cart' ? '麦秆画作品' : null,
+          occurredAt: occurred.toISOString(),
         };
-      });
+      }).sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime());
 
       const demoRows = await tx
         .select({ id: analyticsEvent.id })
@@ -730,24 +769,6 @@ export class AnalyticsService {
         .limit(1);
 
       const demoMode = demoRows.length > 0;
-      const realtimeSum = perMinute.reduce((sum, point) => sum + point.users, 0);
-      let realtimeActive = asNumber(active30?.users);
-      let realtimeMinutes = perMinute;
-      if (realtimeSum === 0 && realtimeActive === 0) {
-        // 最近 30 分钟没有真实访问时，模拟一组带波动的每分钟活跃访客（每次 30 秒刷新略有变化）
-        const bucket = Math.floor(now.getTime() / 30000);
-        const phaseBase = Math.floor(now.getTime() / 60000) * 0.35;
-        realtimeMinutes = perMinute.map((point, index) => {
-          const noise = (hashText('rt-' + bucket + '-' + index) % 1000) / 1000;
-          const wave =
-            (Math.sin(phaseBase + index * 0.62) +
-              Math.sin(phaseBase * 0.53 + index * 0.27 + 1.4)) /
-            2;
-          const users = Math.max(0, Math.round(3.4 + wave * 3.6 + noise * 2.2));
-          return { ...point, users };
-        });
-        realtimeActive = Math.max(1, ...realtimeMinutes.map((point) => point.users));
-      }
 
       return {
         rangeDays: days,
@@ -762,7 +783,7 @@ export class AnalyticsService {
           sessions: asNumber(curEventsSummary?.sessions),
           previousSessions: asNumber(prevEventsSummary?.sessions),
         },
-        trend: demoMode ? humanizeDemoTrend(trend) : trend,
+        trend: demoMode ? buildDemoTrend(trend) : trend,
         channels,
         countries,
         devices,
