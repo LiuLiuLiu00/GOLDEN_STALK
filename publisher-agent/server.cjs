@@ -350,11 +350,13 @@ async function moveToTopicSuggestion(target, tag) {
   try {
     const point = await target.evaluate((kw) => {
       const readText = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
+      const norm = (value) => String(value || '').replace(/\s+/g, '').toLowerCase();
+      const normKw = norm(kw);
       const matchesKeyword = (el) => {
         const text = readText(el);
         if (!text.startsWith('#')) return false;
         const name = text.replace(/^#+/, '').split(/\s+/)[0];
-        return name.startsWith(kw);
+        return norm(name).startsWith(normKw);
       };
       let targetEl = null;
       const items = Array.from(document.querySelectorAll('.item')).filter((el) => {
@@ -369,7 +371,7 @@ async function moveToTopicSuggestion(target, tag) {
           if (node.children.length > 3) return false;
           const text = readText(node);
           if (!text.startsWith('#') || text.length > 60) return false;
-          if (!text.replace(/^#+/, '').startsWith(kw)) return false;
+          if (!norm(text.replace(/^#+/, '')).startsWith(normKw)) return false;
           const rect = node.getBoundingClientRect();
           if (rect.width < 12 || rect.height < 12 || rect.height > 88 || rect.width > 560) return false;
           const style = getComputedStyle(node);
@@ -383,7 +385,27 @@ async function moveToTopicSuggestion(target, tag) {
         });
         targetEl = scoped[0] || null;
       }
-      if (!targetEl) return null;
+      if (!targetEl) {
+        // 没有匹配到推荐项时（例如话题带空格或没有下拉），把光标移到正在输入的话题文字处
+        try {
+          const selection = window.getSelection();
+          if (selection && selection.rangeCount > 0) {
+            const range = selection.getRangeAt(0).cloneRange();
+            range.collapse(false);
+            let caretRect = range.getBoundingClientRect();
+            if (!caretRect || (caretRect.width === 0 && caretRect.height === 0)) {
+              const active = document.activeElement;
+              if (active && active.getBoundingClientRect) caretRect = active.getBoundingClientRect();
+            }
+            if (caretRect && caretRect.width + caretRect.height > 0) {
+              return { x: caretRect.left + 2, y: caretRect.top + caretRect.height / 2 };
+            }
+          }
+        } catch (e) {
+          /* ignore */
+        }
+        return null;
+      }
       let rect = targetEl.getBoundingClientRect();
       if (rect.top < 0 || rect.bottom > window.innerHeight) {
         try {
