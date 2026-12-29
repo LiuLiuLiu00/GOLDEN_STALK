@@ -29,7 +29,6 @@ const TaskLogDialog: React.FC<TaskLogDialogProps> = ({ task, onOpenChange }) => 
         {task?.logs.length ? (
           task.logs.map((log, index) => (
             <div key={`${log.time}-${index}`} className="flex gap-3 text-[12px] leading-relaxed">
-              <span className="tnum shrink-0 text-muted-foreground">{log.time}</span>
               <span className="text-foreground">{log.text}</span>
             </div>
           ))

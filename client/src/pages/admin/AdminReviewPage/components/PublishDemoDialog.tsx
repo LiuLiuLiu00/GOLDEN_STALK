@@ -281,7 +281,6 @@ const PublishDemoDialog: React.FC<PublishDemoDialogProps> = ({
             {status?.logs.length ? (
               status.logs.map((log, index) => (
                 <div key={`${log.time}-${index}`} className="flex gap-2.5 text-[11px] leading-relaxed">
-                  <span className="tnum shrink-0 text-muted-foreground">{log.time}</span>
                   <span className="text-foreground/80">{log.text}</span>
                 </div>
               ))

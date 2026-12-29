@@ -58,7 +58,6 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onShowLogs, selected, onSelec
             {task.platform === '小红书' ? (
               <span className={chipClass}>风格：{task.style ?? '默认'}</span>
             ) : null}
-            <span className="tnum text-[11px] text-muted-foreground">{task.createdAt}</span>
           </div>
           <p className="mt-1 truncate text-[11px] leading-4 text-muted-foreground">
             目标人群：{task.audience} · 需求：{task.brief}

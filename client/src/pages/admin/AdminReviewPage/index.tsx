@@ -214,7 +214,6 @@ const AdminReviewPage: React.FC = () => {
                           {draft.status === 'pending' ? '待审核' : meta.label}
                         </span>
                       </div>
-                      <p className="tnum mt-1 text-[10px] text-muted-foreground">{draft.createdAt}</p>
                     </div>
                   </button>
                 );
@@ -318,7 +317,7 @@ const AdminReviewPage: React.FC = () => {
                       <div>
                         <p className="font-medium">已通过审核，等待发布</p>
                         <p className="mt-0.5 text-emerald-700/80">
-                          {activeDraft.reviewer ?? '运营管理员'} · {activeDraft.reviewedAt ?? '刚刚'}
+                          {activeDraft.reviewer ?? '运营管理员'}
                         </p>
                       </div>
                     </div>
@@ -340,7 +339,7 @@ const AdminReviewPage: React.FC = () => {
                         <p className="font-medium">已驳回，退回创作环节修改</p>
                         <p className="mt-1">驳回原因：{activeDraft.rejectReason ?? '未填写'}</p>
                         <p className="mt-0.5 text-rose-700/80">
-                          {activeDraft.reviewer ?? '运营管理员'} · {activeDraft.reviewedAt ?? '刚刚'}
+                          {activeDraft.reviewer ?? '运营管理员'}
                         </p>
                       </div>
                     </div>
@@ -357,7 +356,7 @@ const AdminReviewPage: React.FC = () => {
                     <div>
                       <p className="font-medium">已发布至{activeDraft.platform}</p>
                       <p className="mt-0.5 text-sky-700/80">
-                        {activeDraft.reviewer ?? '运营管理员'} · {activeDraft.reviewedAt ?? '刚刚'}
+                        {activeDraft.reviewer ?? '运营管理员'}
                       </p>
                     </div>
                   </div>

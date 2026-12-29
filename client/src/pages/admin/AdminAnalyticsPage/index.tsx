@@ -24,10 +24,7 @@ import {
 import AnalyticsRealtimeCard from '@/components/admin/analytics/AnalyticsRealtimeCard';
 import AnalyticsTopPagesTable from '@/components/admin/analytics/AnalyticsTopPagesTable';
 import AnalyticsTrendChart from '@/components/admin/analytics/AnalyticsTrendChart';
-import {
-  formatRangeLabel,
-  formatRefreshTime,
-} from '@/components/admin/analytics/analytics-format';
+import { formatRangeLabel } from '@/components/admin/analytics/analytics-format';
 import AdminErrorState from '../components/AdminErrorState';
 import AdminPageHeader from '../components/AdminPageHeader';
 
@@ -38,7 +35,6 @@ const AdminAnalyticsPage: React.FC = () => {
   const query = useAdminAnalytics(token, days);
 
   const data: AdminAnalyticsResponse | undefined = query.data;
-  const generatedAt: string | null = data ? data.generatedAt : null;
 
   const handleViewDetail = () => {
     const target = document.getElementById('analytics-detail');
@@ -66,9 +62,6 @@ const AdminAnalyticsPage: React.FC = () => {
       <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] leading-none text-muted-foreground">
         <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
         每 30 秒自动刷新
-        {generatedAt ? (
-          <span className="tnum text-foreground/70">· {formatRefreshTime(generatedAt)}</span>
-        ) : null}
       </span>
       {data?.hasDemoData ? (
         <span className="inline-flex shrink-0 items-center rounded-sm border border-wheat-deep/35 bg-wheat/20 px-1.5 py-0.5 text-[10px] font-medium leading-none text-wheat-deep">

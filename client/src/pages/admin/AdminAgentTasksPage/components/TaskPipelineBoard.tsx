@@ -137,9 +137,6 @@ const StageCard: React.FC<StageCardProps> = ({ stage }) => {
               )}
               style={step.done ? { backgroundColor: stage.accent } : undefined}
             />
-            <span className={cn('tnum w-[52px] shrink-0 text-muted-foreground', !(step.done || step.active || step.failed) && 'opacity-50')}>
-              {step.time}
-            </span>
             <span
               className={cn(
                 'min-w-0 truncate',
