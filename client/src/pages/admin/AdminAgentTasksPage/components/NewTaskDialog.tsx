@@ -24,6 +24,30 @@ interface NewTaskDialogProps {
 const PLATFORMS = ['小红书', '抖音图文', '公众号'];
 const XHS_STYLES = ['默认', '种草分享', '干货攻略', '故事叙述', '测评对比'];
 
+/** 输入框示例提示固定用中文，不随预制图文的内容语言变化 */
+const PRESET_HINTS_ZH: Record<string, { name: string; audience: string; brief: string }> = {
+  'preset-parrot': {
+    name: '客厅边柜留白 · 鹦鹉麦秆画 · 小红书',
+    audience: '喜欢原木风、新中式家居的业主',
+    brief: '以客厅边柜摆场为切口，展示麦秆画「鹦鹉」的层次与手工细节',
+  },
+  'preset-rooster': {
+    name: '乔迁开业送礼 · 公鸡麦秆画 · 小红书',
+    audience: '有乔迁、开业送礼需求的个人与企业',
+    brief: '围绕乔迁与开业送礼场景，突出「公鸡」题材与「大吉」彩头',
+  },
+  'preset-deer': {
+    name: '玄关挂鹿 · 进门第一眼 · 小红书',
+    audience: '刚装修完、玄关墙面还空着的业主',
+    brief: '以玄关正对墙为场景，分享麦秆画「鹿」的远看与近看细节',
+  },
+  'preset-horse': {
+    name: '玄关奔马定调 · 小红书',
+    audience: '注重家居风格、有书房装饰需求的用户',
+    brief: '用奔马姿态定调玄关，讲麦秆手工层次与进取彩头',
+  },
+};
+
 const NewTaskDialog: React.FC<NewTaskDialogProps> = ({ open, onOpenChange }) => {
   const [name, setName] = useState('');
   const [platform, setPlatform] = useState(PLATFORMS[0]);
@@ -31,6 +55,11 @@ const NewTaskDialog: React.FC<NewTaskDialogProps> = ({ open, onOpenChange }) => 
   const [audience, setAudience] = useState('');
   const [brief, setBrief] = useState('');
   const nextPreset = getNextPresetPost();
+  const hint = PRESET_HINTS_ZH[nextPreset.id] ?? {
+    name: '客厅边柜留白 · 鹦鹉麦秆画 · 小红书',
+    audience: '喜欢原木风、新中式家居的业主',
+    brief: '描述想展示的作品题材、使用场景与需要突出的卖点',
+  };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -80,7 +109,7 @@ const NewTaskDialog: React.FC<NewTaskDialogProps> = ({ open, onOpenChange }) => 
               id="agent-task-name"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder={`例如：${nextPreset.name}`}
+              placeholder={`例如：${hint.name}`}
             />
           </div>
 
@@ -139,7 +168,7 @@ const NewTaskDialog: React.FC<NewTaskDialogProps> = ({ open, onOpenChange }) => 
               id="agent-task-audience"
               value={audience}
               onChange={(event) => setAudience(event.target.value)}
-              placeholder={`例如：${nextPreset.audience}`}
+              placeholder={`例如：${hint.audience}`}
             />
           </div>
 
@@ -152,7 +181,7 @@ const NewTaskDialog: React.FC<NewTaskDialogProps> = ({ open, onOpenChange }) => 
               value={brief}
               onChange={(event) => setBrief(event.target.value)}
               rows={3}
-              placeholder={nextPreset.brief}
+              placeholder={hint.brief}
             />
           </div>
 
