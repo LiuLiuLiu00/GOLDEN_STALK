@@ -68,7 +68,7 @@ const DraftPreview: React.FC<DraftPreviewProps> = ({ draft }) => {
               {draft.tags.join(' ')}
             </p>
             <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-2.5 text-[11px] text-gray-400">
-              <span>麦秆艺术工坊</span>
+              <span>Golden Stalk</span>
               <span>♡ 128 · 收藏</span>
             </div>
           </div>

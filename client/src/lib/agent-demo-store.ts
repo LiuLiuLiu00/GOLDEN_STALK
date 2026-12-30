@@ -253,34 +253,34 @@ type DraftTemplate = Pick<AgentDraft, 'title' | 'body' | 'tags' | 'images' | 'pl
 
 const DRAFT_TEMPLATES: Record<string, DraftTemplate> = {
   'task-2041': {
-    title: '客厅边柜别摆满，留个位置给鹦鹉',
+    title: 'Do not crowd your sideboard — leave a spot for a parrot',
     body:
-      '客厅边柜最容易越摆越满：香薰、相框、遥控器、随手放的小物……最后没有一样看得清。\n\n其实留出一块干净的位置，靠墙立一幅画，柜面马上就有重心了。\n\n分享一幅麦秆画「鹦鹉」的局部：浅金、棕褐、米白几种颜色分层剪贴，羽毛一片压着一片，近看有很清楚的手工痕迹；深色底把羽色衬得很亮。\n\n🦜 边柜怎么摆更好看\n· 单幅靠墙：画底离柜面留出一掌左右，别让摆件顶到画框；\n· 边柜 + 台灯 + 小花瓶：画略高于台灯，左右各留一点空；\n· 摆件做减法：同色系、两三件就够，把视觉中心留给画；\n· 选择上：边柜上方更适合竖幅，单幅或两幅并排，按柜子长度定。\n\n🦜 问价与定制\n① 评论区回「边柜 + 大致柜长」，或直接私信；\n② 统一回复多种规格，私信问价；\n③ 想换题材、改尺寸、做成双联，私信说清用途，图样与交期以工作室确认为准。\n\n第4张是「客厅边柜摆场清单」，点收藏，摆之前照着比一比，再私信问尺寸和价格。',
-    tags: ['#客厅边柜', '#客厅布置', '#原木风家居', '#新中式家居', '#麦秆画', '#手工挂画', '#家居软装', '#GOLDEN STALK'],
+      'Sideboards fill up fast: candles, photo frames, remote controls, odds and ends… until nothing really stands out.\n\nLeave one clean spot, lean a painting against the wall, and the whole surface finds its centre again.\n\nA close-up of a wheat-straw painting of a parrot: pale gold, chestnut brown and ivory layered feather over feather. Up close you can see the handmade texture clearly; the dark ground makes the colours glow.\n\n🦜 Styling tips for a sideboard\n· One piece leaning against the wall: leave a hand’s width between the frame and the surface, and keep ornaments from blocking it.\n· Sideboard + lamp + a small vase: let the painting sit slightly above the lamp, with breathing room on both sides.\n· Edit your decor: two or three pieces in the same palette are enough — let the painting be the focal point.\n· Format: vertical works best above a sideboard; one piece or a pair, depending on the cabinet length.\n\n🦜 Pricing and custom orders\n① Comment sideboard + approximate length, or DM us;\n② We reply with available sizes; pricing by DM;\n③ For a different subject, size or a diptych, message us with the intended use. Artwork and lead time are confirmed by the studio.\n\nThe 4th slide is a Sideboard Styling Checklist — save it and compare before you style. Then DM us for sizes and pricing.',
+    tags: ['#SideboardStyling', '#LivingRoomDecor', '#WarmMinimalHome', '#ModernChineseStyle', '#WheatStrawArt', '#HandmadeWallArt', '#HomeStyling', '#GOLDEN STALK'],
     images: ['images/xhs-parrot-1.jpg', 'images/xhs-parrot-2.jpg', 'images/xhs-parrot-3.jpg', 'images/xhs-parrot-4.jpg'],
     platform: '小红书',
   },
   'task-2042': {
-    title: '乔迁开业送什么？送幅公鸡图个大吉',
+    title: 'Moving or opening a business? Give a rooster for good fortune',
     body:
-      '朋友乔迁、公司开业，最费脑的不是去不去，是带什么。\n\n果篮吃两天就没了，摆件容易撞款，还占地方。送一幅能上墙的手工画，放在新家、新办公室里，能留很多年。\n\n分享一幅麦秆画「公鸡」：深色底，公鸡立在草坡上，尾羽一片片向外展开，鸡冠是暗红的一点颜色，很抓眼。\n\n🎁 为什么适合乔迁 / 开业\n· 题材不撞款：禽鸟题材有好彩头，比批量生产的摆件更有心思；\n· 好摆放：玄关、客厅、前台、办公室都能挂；\n· 民俗说法：「鸡」谐音「吉」，取个「大吉」的彩头。这是一种老说法，不涉及任何资质或功效。\n\n🎁 送礼前先问三件事\n① 对方新家/新办公室是什么风格（深色底更搭新中式、原木风）；\n② 准备挂在哪儿、墙面多大（决定选多大规格）；\n③ 是否需要贺卡、礼盒包装——这些要提前确认能不能做。\n\n📦 企业批量 / 定制\n公司开业、年会礼、客户答谢需要多幅，或其他题材，私信说清场合和数量，我们按多种规格回复；图样、交期与包装方式以工作室确认后为准，不在评论区报价。\n\n第4张是「礼赠场合对照清单」，送之前可以点收藏，照着对一遍。想了解怎么定制、怎么问价，看评论区首评或直接私信。',
-    tags: ['#乔迁礼物', '#开业礼物', '#企业礼品', '#送领导', '#手工挂画', '#麦秆画', '#新中式家居', '#送礼推荐', '#GOLDEN STALK'],
+      'Choosing a housewarming or office-opening gift is the hard part — not whether to show up.\n\nA fruit basket is gone in two days; ornaments all look alike and take up space. A handmade piece that hangs on the wall stays in a new home or office for years.\n\nThis wheat-straw painting of a rooster stands on a dark ground, tail feathers fanned out one by one, with a deep red comb that catches the eye.\n\n🎁 Why it suits housewarmings and openings\n· A subject with character: birds carry an auspicious note, far more thoughtful than mass-produced ornaments.\n· Easy to place: entryway, living room, reception desk or office.\n· A traditional note: rooster sounds like auspicious in Chinese — an old folk saying, with no qualifications or benefits implied.\n\n🎁 Three things to ask before gifting\n① What style is their new home or office? (Dark grounds suit modern Chinese and warm wood interiors.)\n② Where will it hang, and how big is the wall? (This decides the size.)\n③ Do you need a gift card or gift box? Confirm in advance whether these can be arranged.\n\n📦 Bulk and custom orders\nFor office openings, annual events or client thank-you gifts, DM us with the occasion and quantity. Sizes, artwork, lead time and packaging are confirmed by the studio; we do not quote prices in comments.\n\nThe 4th slide is a Gifting Occasion Checklist — save it and run through it before you choose. For custom orders and pricing, check the pinned comment or DM us.',
+    tags: ['#HousewarmingGift', '#OpeningGift', '#CorporateGifts', '#GiftsForBoss', '#HandmadeWallArt', '#WheatStrawArt', '#ModernChineseHome', '#GiftIdeas', '#GOLDEN STALK'],
     images: ['images/xhs-rooster-1.jpg', 'images/xhs-rooster-2.jpg', 'images/xhs-rooster-3.jpg', 'images/xhs-rooster-4.jpg'],
     platform: '小红书',
   },
   'task-2043': {
-    title: '进门第一眼别空着，玄关挂一幅鹿',
+    title: 'Do not leave the entryway blank — hang a deer facing the door',
     body:
-      '装修完入住，最容易空着的那面墙，往往是玄关正对门的位置。\n\n鞋柜有了，换鞋凳有了，墙上还是一片白。客人一进门，第一眼看到的就是它。\n\n分享一幅麦秆画「鹿」，就是适合挂在玄关正对墙的那种安静气质。\n\n🦌 远看\n深色底衬着一只浅金到棕褐的鹿，鹿角向上舒展，在深色底上很提气。\n\n🦌 近看\n鹿身是深浅不一的麦秆一层层拼出来的，斑纹有高有低；脚下是一片麦秆拼的草坡，草叶向外散开。\n\n🌿 一点民俗说法\n「鹿」谐音「禄」，老辈人爱图个好彩头。挂玄关，是给自己进门一个好心情，不夸大、不承诺什么。\n\n📌 怎么挂更好看\n玄关正对墙建议单幅竖挂，旁边留白，别和鞋柜上的小物堆在一起；墙面比较宽，先量好宽度再选规格。\n\n📌 怎么问价、怎么定制\n① 评论区告诉我「玄关 + 大致墙面宽度」，或直接私信；\n② 统一回复多种规格与报价，不在评论区写价格；\n③ 想换题材、改尺寸或做礼赠，私信说清场合，图样与交期由工作室确认后答复。\n\n第4张是整理好的「玄关挂画位置对照清单」，可以点收藏，量墙面时照着对一遍，再来私信问价。',
-    tags: ['#玄关挂画', '#新中式家居', '#麦秆画', '#手工挂画', '#家居装饰画', '#原木风家居', '#进门玄关', '#GOLDEN STALK'],
+      'After moving in, the wall that most often stays empty is the one you face when you open the front door.\n\nThe shoe cabinet is in. The bench is in. And the wall is still bare. It is the first thing guests see.\n\nThis wheat-straw painting of a deer has exactly the quiet presence an entryway wall needs.\n\n🦌 From a distance\nA deer in pale gold and chestnut against a dark ground, antlers reaching upward — it lifts the whole wall.\n\n🦌 Up close\nEach shade of the coat is built from layers of straw, light and dark in turn. Beneath it, a grassy slope is pieced from straw blades fanning outward.\n\n🌿 A traditional note\nDeer sounds like prosperity in Chinese — an old good-luck wish. Hanging it at the entryway is about coming home to a good mood; nothing more is promised.\n\n📌 How to hang it\nThe wall facing the door works best with a single vertical piece and space around it. Do not crowd it with small items on the shoe cabinet. Measure the wall first if it is wide, then pick the size.\n\n📌 Pricing and custom orders\n① Comment entryway + approximate wall width, or DM us;\n② We reply with sizes and pricing; prices are not posted in comments;\n③ For other subjects, sizes or gifting, message us with the occasion. Artwork and lead time are confirmed by the studio.\n\nThe 4th slide is an Entryway Hanging Checklist — save it and check it against your wall before you DM us.',
+    tags: ['#EntrywayDecor', '#ModernChineseHome', '#WheatStrawArt', '#HandmadeWallArt', '#WallArtDecor', '#WarmWoodInteriors', '#FrontEntry', '#GOLDEN STALK'],
     images: ['images/xhs-deer-1.jpg', 'images/xhs-deer-2.jpg', 'images/xhs-deer-3.jpg', 'images/xhs-deer-4.jpg'],
     platform: '小红书',
   },
   'task-2044': {
-    title: '玄关挂一幅奔马，进门就有劲儿',
+    title: 'A galloping horse for the entryway, right as you walk in',
     body:
-      '玄关那面墙，挂什么最能定调？\n\n我投奔马一票。\n\n这匹马是侧身奔跃的姿态，鬃毛和马尾向两边扬开，一路铺到画面边缘；马身用浅色麦秆铺出筋骨的走向，鬃毛用深褐色的麦秆一层层压出风的方向。四条腿和蹄下的草坡，收得干净利落。\n\n马在传统里常被当作进取、顺遂的彩头，挂书房、玄关、办公室都不违和；送正在创业或刚升迁的朋友，也比送摆件更耐看。\n\n你会把它挂在进门处，还是书桌正对面？',
-    tags: ['#玄关挂画', '#书房装饰', '#麦秆画', '#手工挂画', '#新中式家居', '#马到成功', '#GOLDEN STALK'],
+      'What hangs on the entryway wall sets the mood of the whole home.\n\nMy vote: a galloping horse.\n\nThis horse is shown mid-leap in profile, mane and tail sweeping toward the edges of the frame. Pale straw builds the line of muscle and bone; dark brown straw is layered for the mane to show the direction of the wind. The four legs and the grassy slope beneath are cleanly finished.\n\nIn Chinese tradition the horse stands for ambition and momentum — at home in a study, entryway or office, and far more lasting than an ornament as a gift for someone starting a business or newly promoted.\n\nWould you hang it at the door, or across from your desk?',
+    tags: ['#EntrywayWallArt', '#StudyDecor', '#WheatStrawArt', '#HandmadeWallArt', '#ModernChineseHome', '#GallopingHorse', '#GOLDEN STALK'],
     images: ['images/xhs-horse-1.jpg', 'images/xhs-horse-2.jpg', 'images/xhs-horse-3.jpg', 'images/xhs-horse-4.jpg'],
     platform: '小红书',
   },
@@ -294,33 +294,34 @@ export interface PresetPost extends DraftTemplate {
 }
 
 /** 四篇已编辑好的预制图文，新任务按顺序轮流使用 */
+/** Four ready-made posts; new tasks use them in rotation */
 export const PRESET_POSTS: PresetPost[] = [
   {
     id: 'preset-parrot',
-    name: '客厅边柜留白 · 鹦鹉麦秆画 · 小红书',
-    audience: '喜欢原木风、新中式家居的业主',
-    brief: '以客厅边柜摆场为切口，展示麦秆画「鹦鹉」的层次与手工细节',
+    name: 'Sideboard breathing room · Parrot wheat-straw painting · Xiaohongshu',
+    audience: 'Homeowners who love warm wood and modern Chinese interiors',
+    brief: 'Use sideboard styling as the angle to show the layers and handmade detail of the wheat-straw parrot',
     ...DRAFT_TEMPLATES['task-2041'],
   },
   {
     id: 'preset-rooster',
-    name: '乔迁开业送礼 · 公鸡麦秆画 · 小红书',
-    audience: '有乔迁、开业送礼需求的个人与企业',
-    brief: '围绕乔迁与开业送礼场景，突出「公鸡」题材与「大吉」彩头',
+    name: 'Housewarming and opening gifts · Rooster wheat-straw painting · Xiaohongshu',
+    audience: 'Individuals and companies looking for housewarming or opening gifts',
+    brief: 'Around housewarming and opening occasions, highlight the rooster motif and its good-fortune note',
     ...DRAFT_TEMPLATES['task-2042'],
   },
   {
     id: 'preset-deer',
-    name: '玄关挂鹿 · 进门第一眼 · 小红书',
-    audience: '刚装修完、玄关墙面还空着的业主',
-    brief: '以玄关正对墙为场景，分享麦秆画「鹿」的远看与近看细节',
+    name: 'Deer at the entryway · First impression · Xiaohongshu',
+    audience: 'Homeowners who just moved in and still have a bare entryway wall',
+    brief: 'Set at the wall facing the front door, share the wheat-straw deer up close and from a distance',
     ...DRAFT_TEMPLATES['task-2043'],
   },
   {
     id: 'preset-horse',
-    name: '玄关奔马定调 · 小红书',
-    audience: '注重家居风格、有书房装饰需求的用户',
-    brief: '用奔马姿态定调玄关，讲麦秆手工层次与进取彩头',
+    name: 'Galloping horse entryway statement · Xiaohongshu',
+    audience: 'Style-conscious users looking for study wall art',
+    brief: 'Use the galloping horse to set the entryway tone, covering straw layering and the spirit of ambition',
     ...DRAFT_TEMPLATES['task-2044'],
   },
 ];
@@ -339,10 +340,10 @@ const consumeNextPresetPost = (): PresetPost => {
 };
 
 const FALLBACK_TEMPLATE: DraftTemplate = {
-  title: '麦秆画手作故事：来自田野的东方美学',
+  title: 'Wheat-Straw Art: Eastern Aesthetics from the Field',
   body:
-    '麦秆画是中国民间独具特色的传统手工艺之一。\n\n从麦秆选料、处理到拼贴成画，每一步都靠手工完成。画面里的山水、花鸟都带着自然的光泽与纹理。\n\n想了解更多作品细节，欢迎私信咨询。',
-  tags: ['#非遗麦秆画', '#东方美学', '#手作'],
+    'Wheat-straw painting is one of China’s distinctive folk crafts.\n\nFrom selecting and preparing the straw to piecing it into a picture, every step is done by hand. Mountains, flowers and birds all carry the natural sheen and texture of the straw.\n\nDM us to learn more about the works.',
+  tags: ['#WheatStrawArt', '#EasternAesthetics', '#Handmade'],
   images: ['images/peony-in-full-bloom.jpg', 'images/home-straw-macro.jpg', 'images/room-gallery.jpg'],
   platform: '小红书',
 };
@@ -350,11 +351,11 @@ const FALLBACK_TEMPLATE: DraftTemplate = {
 const initialTasks: AgentTask[] = [
   {
     id: 'task-2041',
-    name: '客厅边柜留白 · 鹦鹉麦秆画 · 小红书',
+    name: 'Sideboard breathing room · Parrot wheat-straw painting · Xiaohongshu',
     platform: '小红书',
     style: '默认',
-    audience: '喜欢原木风、新中式家居的业主',
-    brief: '以客厅边柜摆场为切口，展示麦秆画「鹦鹉」的层次与手工细节',
+    audience: 'Homeowners who love warm wood and modern Chinese interiors',
+    brief: 'Use sideboard styling as the angle to show the layers and handmade detail of the wheat-straw parrot',
     status: 'done',
     progress: 100,
     stages: stagesForProgress(100),
@@ -370,11 +371,11 @@ const initialTasks: AgentTask[] = [
   },
   {
     id: 'task-2042',
-    name: '乔迁开业送礼 · 公鸡麦秆画 · 小红书',
+    name: 'Housewarming and opening gifts · Rooster wheat-straw painting · Xiaohongshu',
     platform: '小红书',
     style: '默认',
-    audience: '有乔迁、开业送礼需求的个人与企业',
-    brief: '围绕乔迁与开业送礼场景，突出「公鸡」题材与「大吉」彩头',
+    audience: 'Individuals and companies looking for housewarming or opening gifts',
+    brief: 'Around housewarming and opening occasions, highlight the rooster motif and its good-fortune note',
     status: 'queued',
     progress: 0,
     stages: pendingStages(),
@@ -384,11 +385,11 @@ const initialTasks: AgentTask[] = [
   },
   {
     id: 'task-2043',
-    name: '玄关挂鹿 · 进门第一眼 · 小红书',
+    name: 'Deer at the entryway · First impression · Xiaohongshu',
     platform: '小红书',
     style: '默认',
-    audience: '刚装修完、玄关墙面还空着的业主',
-    brief: '以玄关正对墙为场景，分享麦秆画「鹿」的远看与近看细节',
+    audience: 'Homeowners who just moved in and still have a bare entryway wall',
+    brief: 'Set at the wall facing the front door, share the wheat-straw deer up close and from a distance',
     status: 'paused',
     progress: 60,
     stages: stagesForProgress(60),
@@ -403,11 +404,11 @@ const initialTasks: AgentTask[] = [
   },
   {
     id: 'task-2044',
-    name: '玄关奔马定调 · 小红书',
+    name: 'Galloping horse entryway statement · Xiaohongshu',
     platform: '小红书',
     style: '默认',
-    audience: '注重家居风格、有书房装饰需求的用户',
-    brief: '用奔马姿态定调玄关，讲麦秆手工层次与进取彩头',
+    audience: 'Style-conscious users looking for study wall art',
+    brief: 'Use the galloping horse to set the entryway tone, covering straw layering and the spirit of ambition',
     status: 'failed',
     progress: 25,
     stages: stagesForProgress(25).map((stage) =>
@@ -473,10 +474,10 @@ const initialDrafts: AgentDraft[] = [
   {
     id: 'draft-105',
     taskId: 'task-2037',
-    title: '家里那面空墙，被一幅麦秆画救活了',
+    title: 'That empty wall finally came alive with a wheat-straw painting',
     body:
-      '装修完最头疼的就是沙发墙。挂了很多画都觉得差点意思，最后换成了麦秆画《仙鹤》。\n\n阳光照进来的时候，麦秆的纹理会沙沙地反光，很安静、很耐看。',
-    tags: ['#家居软装', '#麦秆画', '#沙发墙'],
+      'After the renovation, the wall behind the sofa was the hardest part. Nothing we hung felt right — until we switched to a wheat-straw painting, Crane.\n\nWhen sunlight comes in, the straw texture catches the light quietly. Understated and easy to live with.',
+    tags: ['#HomeStyling', '#WheatStrawArt', '#SofaWall'],
     images: ['images/heron-and-moon.jpg', 'images/room-art-studio.jpg'],
     platform: '小红书',
     status: 'approved',
@@ -487,10 +488,10 @@ const initialDrafts: AgentDraft[] = [
   {
     id: 'draft-106',
     taskId: 'task-2036',
-    title: '麦秆画工艺 8 步全记录',
+    title: 'Wheat-straw art: all 8 steps',
     body:
-      '从选麦秆到装裱，一幅麦秆画要经历很多道工序。这篇把每一步都拍了下来，适合涨知识。',
-    tags: ['#非遗', '#麦秆画工艺'],
+      'From choosing straw to framing, a wheat-straw painting goes through many steps. We photographed every one of them — a good read if you want to learn how it is made.',
+    tags: ['#IntangibleHeritage', '#WheatStrawCraft'],
     images: ['images/heritage-process-01-harvest.jpg', 'images/heritage-process-02-select-clean.jpg'],
     platform: '公众号',
     status: 'rejected',
@@ -502,10 +503,10 @@ const initialDrafts: AgentDraft[] = [
   {
     id: 'draft-107',
     taskId: 'task-2035',
-    title: '《柿柿如意》上线｜挂在家里讨个好彩头',
+    title: 'New piece Persimmon Wishes is live | Hang it at home for good luck',
     body:
-      '新作《柿柿如意》上架。柿子谐音「事」，寓意事事如意。手工麦秆拼贴，暖金色调很适合秋冬的家。',
-    tags: ['#柿柿如意', '#新中式', '#非遗手作'],
+      'Our new piece Persimmon Wishes is now available. In Chinese, persimmon sounds like everything, a wish that all goes well. Hand-cut wheat straw in warm golden tones — a natural fit for autumn and winter homes.',
+    tags: ['#PersimmonWishes', '#ModernChineseStyle', '#HandmadeHeritage'],
     images: ['images/persimmon-branch.jpg', 'images/harvest-moon.jpg'],
     platform: '小红书',
     status: 'published',
