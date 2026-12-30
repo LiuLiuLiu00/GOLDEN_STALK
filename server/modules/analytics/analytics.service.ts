@@ -96,23 +96,35 @@ const dateKeyToDay = (key: string): number =>
       DAY_MS,
   );
 
-type DemoEventKind = 'outage' | 'campaign' | 'content' | 'launch';
+const dayToDateKey = (day: number): string => new Date(day * DAY_MS).toISOString().slice(0, 10);
+
+type DemoEventKind = 'outage' | 'campaign' | 'content' | 'launch' | 'surge';
 
 interface DemoEventSpec {
   date: string;
   kind: DemoEventKind;
 }
 
-/** 独立投放与故障事件：日期锚定在演示窗口（截至 2027-01-12）内，短时故障、投放拉新、内容出圈、活动上线各一次 */
+/** 独立投放与故障事件：日期锚定在演示窗口（截至 2027-01-12）内：短时故障、投放拉新、内容出圈、活动上线，最后一天继续上扬 */
 const DEMO_EVENT_SPECS: DemoEventSpec[] = [
+  { date: '2027-01-12', kind: 'surge' },
   { date: '2027-01-06', kind: 'launch' },
   { date: '2027-01-02', kind: 'content' },
   { date: '2026-12-27', kind: 'campaign' },
-  { date: '2026-12-25', kind: 'outage' },
+  { date: '2026-12-22', kind: 'outage' },
 ];
 
 const DEMO_SERIES_START_DAY = dateKeyToDay('2026-01-01');
 const DEMO_SERIES_END_DAY = dateKeyToDay('2027-12-31');
+const DEMO_TREND_END_DAY = dateKeyToDay('2027-01-12');
+
+/** 示例数据当前周期相对上一周期的基数比例，确保各指标都是上升趋势 */
+const DEMO_PREV_FACTORS: Record<AnalyticsMetricKey, number> = {
+  newVisitors: 0.87,
+  activeVisitors: 0.9,
+  pageViews: 0.94,
+  events: 0.92,
+};
 
 /** 周内效应基形（周日..周六），实际幅度逐周浮动 */
 const DEMO_WEEKDAY_FACTORS = [0.03, -0.045, -0.03, -0.01, 0.015, 0.045, 0.07];
@@ -134,6 +146,11 @@ const demoEventPulse = (kind: DemoEventKind, offsetDays: number, scale: number):
     const ramp = 1 / (1 + Math.exp(-(offsetDays + 0.2) / 0.38));
     const decay = offsetDays > 1.6 ? Math.exp(-(offsetDays - 1.6) / 2.6) : 1;
     return 0.36 * ramp * decay * scale;
+  }
+  if (kind === 'surge') {
+    if (offsetDays < -1.2) return 0;
+    const ramp = 1 / (1 + Math.exp(-(offsetDays + 0.6) / 0.28));
+    return 0.65 * ramp * scale;
   }
   const leftSigma = 0.85;
   const rightSigma = 2.4;
@@ -168,7 +185,9 @@ const buildDemoSeries = (options: DemoSeriesOptions): Map<number, number> => {
     const weekAmp =
       (0.85 + 0.55 * hashUnit(options.seedPrefix + '-weekamp-' + week)) * options.weekAmpScale;
     const weekly = 1 + DEMO_WEEKDAY_FACTORS[weekday] * weekAmp;
-    const drift = 1 + 0.3 * Math.min(1, Math.max(0, elapsed / 95)) * options.driftScale;
+    const daysToDemoEnd = DEMO_TREND_END_DAY - day;
+    const growth = Math.min(1, Math.max(0, 1 - daysToDemoEnd / 110));
+    const drift = (0.75 + 0.45 * growth) * options.driftScale;
     const shock = (hashUnit(options.seedPrefix + '-wa-' + day) - 0.5) * 0.17;
     const slowShock = (hashUnit(options.seedPrefix + '-wb-' + day) - 0.5) * 0.07;
     walk = walk * 0.62 + shock;
@@ -203,15 +222,17 @@ const DEMO_PREVIOUS_SERIES = buildDemoSeries({
 });
 
 /** 示例流量曲线：随机游走 + 逐周浮动的周内效应 + 独立事件（故障/投放/出圈/活动）+ 日级抖动 */
-const buildDemoTrend = (trend: AnalyticsTrendPoint[]): AnalyticsTrendPoint[] => {
-  const length = trend.length;
-  if (length < 3) return trend;
-  const currentShape = trend.map(
-    (point) => DEMO_CURRENT_SERIES.get(dateKeyToDay(point.date)) ?? 1,
+const buildDemoTrend = (trend: AnalyticsTrendPoint[], rangeDays: number): AnalyticsTrendPoint[] => {
+  const days = rangeDays > 0 ? rangeDays : trend.length;
+  if (days < 1) return trend;
+  const dayKeys = Array.from({ length: days }, (_, index) =>
+    dayToDateKey(DEMO_TREND_END_DAY - (days - 1) + index),
   );
-  const previousShape = trend.map(
-    (point, index) =>
-      DEMO_PREVIOUS_SERIES.get(dateKeyToDay(point.date) - length) ?? 1,
+  const currentShape = dayKeys.map(
+    (key) => DEMO_CURRENT_SERIES.get(dateKeyToDay(key)) ?? 1,
+  );
+  const previousShape = dayKeys.map(
+    (key) => DEMO_PREVIOUS_SERIES.get(dateKeyToDay(key) - days) ?? 1,
   );
   const average = (values: number[]): number =>
     values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -221,26 +242,38 @@ const buildDemoTrend = (trend: AnalyticsTrendPoint[]): AnalyticsTrendPoint[] => 
   const previousBases = new Map<AnalyticsMetricKey, number>();
   TREND_METRIC_KEYS.forEach((key) => {
     const currentMedian = medianPositive(trend.map((point) => point.current[key]));
-    const previousMedian = medianPositive(trend.map((point) => point.previous[key]));
     const base = currentMedian > 4 ? currentMedian : DEMO_METRIC_FALLBACK[key];
     currentBases.set(key, base);
     previousBases.set(
       key,
-      previousMedian > 4
-        ? Math.min(previousMedian, base)
-        : Math.max(4, Math.round(base * 0.86)),
+      Math.max(4, Math.round(base * (DEMO_PREV_FACTORS[key] ?? 0.88))),
     );
   });
-  return trend.map((point, index) => {
-    const current = { ...point.current };
-    const previous = { ...point.previous };
-    TREND_METRIC_KEYS.forEach((key) => {
-      const base = currentBases.get(key) ?? DEMO_METRIC_FALLBACK[key];
-      const prevBase = previousBases.get(key) ?? Math.round(base * 0.86);
-      current[key] = Math.max(1, Math.round(base * (currentShape[index] / currentAvg)));
-      previous[key] = Math.max(1, Math.round(prevBase * (previousShape[index] / previousAvg)));
+  return dayKeys.map((key, index) => {
+    const current: AnalyticsMetricTotals = {
+      newVisitors: 0,
+      activeVisitors: 0,
+      pageViews: 0,
+      events: 0,
+    };
+    const previous: AnalyticsMetricTotals = {
+      newVisitors: 0,
+      activeVisitors: 0,
+      pageViews: 0,
+      events: 0,
+    };
+    TREND_METRIC_KEYS.forEach((metric) => {
+      const base = currentBases.get(metric) ?? DEMO_METRIC_FALLBACK[metric];
+      const prevBase = previousBases.get(metric) ?? Math.round(base * 0.88);
+      current[metric] = Math.max(1, Math.round(base * (currentShape[index] / currentAvg)));
+      previous[metric] = Math.max(1, Math.round(prevBase * (previousShape[index] / previousAvg)));
     });
-    return { ...point, current, previous };
+    return {
+      date: key,
+      label: key.slice(5).replace('-', '/'),
+      current,
+      previous,
+    };
   });
 };
 const SHANGHAI_TIMEZONE = 'Asia/Shanghai';
@@ -567,7 +600,14 @@ export class AnalyticsService {
         prevMap.set(row.day, bucket);
       }
 
-      const trend: AnalyticsTrendPoint[] = Array.from({ length: days }, (_, index) => {
+      const demoRows = await tx
+        .select({ id: analyticsEvent.id })
+        .from(analyticsEvent)
+        .where(eq(analyticsEvent.isDemo, true))
+        .limit(1);
+      const demoMode = demoRows.length > 0;
+
+      const dbTrend: AnalyticsTrendPoint[] = Array.from({ length: days }, (_, index) => {
         const currentDate = addDays(currentStart, index);
         const previousDate = addDays(currentDate, -days);
         const currentKey = formatShanghaiDate(currentDate);
@@ -579,6 +619,35 @@ export class AnalyticsService {
           previous: prevMap.get(previousKey) ?? emptyTotals(),
         };
       });
+
+      // 示例模式：固定日期轴截至 2027-01-12，并让四个指标相对上一周期均为上升趋势
+      const trend: AnalyticsTrendPoint[] = demoMode ? buildDemoTrend(dbTrend, days) : dbTrend;
+      let summaryCurrent: AnalyticsMetricTotals = currentTotals;
+      let summaryPrevious: AnalyticsMetricTotals = previousTotals;
+      let summaryDeltas: Record<AnalyticsMetricKey, number | null> = deltas;
+      if (demoMode) {
+        const sumSide = (side: 'current' | 'previous'): AnalyticsMetricTotals =>
+          trend.reduce<AnalyticsMetricTotals>(
+            (acc, point) => ({
+              newVisitors: acc.newVisitors + point[side].newVisitors,
+              activeVisitors: acc.activeVisitors + point[side].activeVisitors,
+              pageViews: acc.pageViews + point[side].pageViews,
+              events: acc.events + point[side].events,
+            }),
+            { newVisitors: 0, activeVisitors: 0, pageViews: 0, events: 0 },
+          );
+        summaryCurrent = sumSide('current');
+        summaryPrevious = sumSide('previous');
+        summaryDeltas = {
+          newVisitors: percentDelta(summaryCurrent.newVisitors, summaryPrevious.newVisitors),
+          activeVisitors: percentDelta(
+            summaryCurrent.activeVisitors,
+            summaryPrevious.activeVisitors,
+          ),
+          pageViews: percentDelta(summaryCurrent.pageViews, summaryPrevious.pageViews),
+          events: percentDelta(summaryCurrent.events, summaryPrevious.events),
+        };
+      }
 
       const channelRowsRaw = await tx
         .select({
@@ -859,14 +928,6 @@ export class AnalyticsService {
         };
       }).sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime());
 
-      const demoRows = await tx
-        .select({ id: analyticsEvent.id })
-        .from(analyticsEvent)
-        .where(eq(analyticsEvent.isDemo, true))
-        .limit(1);
-
-      const demoMode = demoRows.length > 0;
-
       return {
         rangeDays: days,
         from: currentStart.toISOString(),
@@ -874,13 +935,13 @@ export class AnalyticsService {
         generatedAt: now.toISOString(),
         hasDemoData: demoMode,
         summary: {
-          current: currentTotals,
-          previous: previousTotals,
-          deltas,
+          current: summaryCurrent,
+          previous: summaryPrevious,
+          deltas: summaryDeltas,
           sessions: asNumber(curEventsSummary?.sessions),
           previousSessions: asNumber(prevEventsSummary?.sessions),
         },
-        trend: demoMode ? buildDemoTrend(trend) : trend,
+        trend,
         channels,
         countries,
         devices,
