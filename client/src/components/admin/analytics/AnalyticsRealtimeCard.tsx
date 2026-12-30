@@ -35,8 +35,6 @@ const AnalyticsRealtimeCard: React.FC<AnalyticsRealtimeCardProps> = ({
     (max: number, point: AnalyticsRealtimeMinute) => Math.max(max, point.users),
     0,
   );
-  const earliestLabel: string = points.length > 0 ? points[0].label : '—';
-  const latestLabel: string = points.length > 0 ? points[points.length - 1].label : '—';
 
   return (
     <AnalyticsCard
@@ -86,10 +84,6 @@ const AnalyticsRealtimeCard: React.FC<AnalyticsRealtimeCardProps> = ({
                   />
                 );
               })}
-            </div>
-            <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
-              <span className="tnum">{earliestLabel}</span>
-              <span className="tnum">{latestLabel}</span>
             </div>
           </>
         )}

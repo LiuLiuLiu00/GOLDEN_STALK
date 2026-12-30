@@ -88,38 +88,135 @@ const DEMO_METRIC_FALLBACK: Record<AnalyticsMetricKey, number> = {
   events: 96,
 };
 
-/** 示例流量曲线：整体上升 + 连续波浪起伏（参考用户给的手绘曲线形状），替代真实数据展示 */
+const hashUnit = (text: string): number => (hashText(text) % 1000000) / 1000000;
+
+const dateKeyToDay = (key: string): number =>
+  Math.floor(
+    Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10))) /
+      DAY_MS,
+  );
+
+type DemoEventKind = 'outage' | 'campaign' | 'content' | 'launch';
+
+interface DemoEventSpec {
+  date: string;
+  kind: DemoEventKind;
+}
+
+/** 独立投放与故障事件：日期锚定在演示窗口（截至 2027-01-12）内，短时故障、投放拉新、内容出圈、活动上线各一次 */
+const DEMO_EVENT_SPECS: DemoEventSpec[] = [
+  { date: '2027-01-06', kind: 'launch' },
+  { date: '2027-01-02', kind: 'content' },
+  { date: '2026-12-27', kind: 'campaign' },
+  { date: '2026-12-25', kind: 'outage' },
+];
+
+const DEMO_SERIES_START_DAY = dateKeyToDay('2026-01-01');
+const DEMO_SERIES_END_DAY = dateKeyToDay('2027-12-31');
+
+/** 周内效应基形（周日..周六），实际幅度逐周浮动 */
+const DEMO_WEEKDAY_FACTORS = [0.03, -0.045, -0.03, -0.01, 0.015, 0.045, 0.07];
+
+/** 不对称峰形：快涨慢落；故障为快跌慢回。offsetDays 为相对事件日的天数 */
+const demoEventPulse = (kind: DemoEventKind, offsetDays: number, scale: number): number => {
+  if (kind === 'outage') {
+    const drop = -0.34 * Math.exp(-Math.pow((offsetDays + 0.35) / 1.05, 2));
+    const tail = -0.07 * (offsetDays >= 0 ? Math.exp(-offsetDays / 2.4) : 0);
+    return (drop + tail) * scale;
+  }
+  if (kind === 'campaign') {
+    if (offsetDays < -0.9) return 0;
+    const rise = offsetDays < 0 ? Math.exp(-Math.pow(offsetDays / 0.42, 2)) : 1;
+    return 0.46 * rise * Math.exp(-Math.max(0, offsetDays) / 1.7) * scale;
+  }
+  if (kind === 'content') {
+    if (offsetDays < -1.2) return 0;
+    const ramp = 1 / (1 + Math.exp(-(offsetDays + 0.2) / 0.38));
+    const decay = offsetDays > 1.6 ? Math.exp(-(offsetDays - 1.6) / 2.6) : 1;
+    return 0.36 * ramp * decay * scale;
+  }
+  const leftSigma = 0.85;
+  const rightSigma = 2.4;
+  const z = offsetDays < 0 ? offsetDays / leftSigma : offsetDays / rightSigma;
+  return 0.58 * Math.exp(-0.5 * z * z) * scale;
+};
+
+interface DemoSeriesOptions {
+  seedPrefix: string;
+  eventScale: number;
+  eventShiftDays: number;
+  driftScale: number;
+  weekAmpScale: number;
+}
+
+/**
+ * 按日期生成确定性曲线（随机游走 + 周内效应 + 事件脉冲 + 日级抖动）。
+ * 按日期而非窗口下标取值，任意时间范围都能截到自然连续的一段；当前周期与上一周期使用不同噪声种子。
+ */
+const buildDemoSeries = (options: DemoSeriesOptions): Map<number, number> => {
+  const series = new Map<number, number>();
+  const events = DEMO_EVENT_SPECS.map((spec) => ({
+    kind: spec.kind,
+    day: dateKeyToDay(spec.date) + options.eventShiftDays,
+  }));
+  let walk = 0;
+  let slowWalk = 0;
+  for (let day = DEMO_SERIES_START_DAY; day <= DEMO_SERIES_END_DAY; day += 1) {
+    const elapsed = day - DEMO_SERIES_START_DAY;
+    const weekday = new Date(day * DAY_MS).getUTCDay();
+    const week = Math.floor(day / 7);
+    const weekAmp =
+      (0.85 + 0.55 * hashUnit(options.seedPrefix + '-weekamp-' + week)) * options.weekAmpScale;
+    const weekly = 1 + DEMO_WEEKDAY_FACTORS[weekday] * weekAmp;
+    const drift = 1 + 0.3 * Math.min(1, Math.max(0, elapsed / 95)) * options.driftScale;
+    const shock = (hashUnit(options.seedPrefix + '-wa-' + day) - 0.5) * 0.17;
+    const slowShock = (hashUnit(options.seedPrefix + '-wb-' + day) - 0.5) * 0.07;
+    walk = walk * 0.62 + shock;
+    slowWalk = slowWalk * 0.35 + slowShock;
+    const jitter = 1 + (hashUnit(options.seedPrefix + '-j-' + day) - 0.5) * 0.1;
+    let eventEffect = 0;
+    for (const event of events) {
+      eventEffect += demoEventPulse(event.kind, day - event.day, options.eventScale);
+    }
+    series.set(
+      day,
+      Math.max(0.12, weekly * drift * (1 + walk + slowWalk) * jitter * (1 + eventEffect)),
+    );
+  }
+  return series;
+};
+
+const DEMO_CURRENT_SERIES = buildDemoSeries({
+  seedPrefix: 'current',
+  eventScale: 1,
+  eventShiftDays: 0,
+  driftScale: 1,
+  weekAmpScale: 1,
+});
+
+const DEMO_PREVIOUS_SERIES = buildDemoSeries({
+  seedPrefix: 'previous',
+  eventScale: 0.55,
+  eventShiftDays: -3,
+  driftScale: 0.85,
+  weekAmpScale: 1.15,
+});
+
+/** 示例流量曲线：随机游走 + 逐周浮动的周内效应 + 独立事件（故障/投放/出圈/活动）+ 日级抖动 */
 const buildDemoTrend = (trend: AnalyticsTrendPoint[]): AnalyticsTrendPoint[] => {
   const length = trend.length;
   if (length < 3) return trend;
-  const wavePeriod = Math.max(3.4, length / 5.2);
-  const shapeValue = (
-    index: number,
-    phaseShift: number,
-    minPart: number,
-    spanPart: number,
-    waveAmp: number,
-  ): number => {
-    const progress = index / (length - 1);
-    const rising = minPart + spanPart * progress;
-    const wave =
-      1 +
-      waveAmp * Math.sin((index / wavePeriod) * Math.PI * 2 + phaseShift) +
-      0.07 *
-        Math.sin((index / (wavePeriod * 0.52)) * Math.PI * 2 + phaseShift * 0.7);
-    const jitter = 1 + ((hashText('demo-shape-' + index) % 100) - 50) / 1000;
-    return rising * wave * jitter;
-  };
-  const currentShape = Array.from({ length }, (_, index) =>
-    shapeValue(index, 1.15, 0.44, 0.56, 0.2),
+  const currentShape = trend.map(
+    (point) => DEMO_CURRENT_SERIES.get(dateKeyToDay(point.date)) ?? 1,
   );
-  const previousShape = Array.from({ length }, (_, index) =>
-    shapeValue(index, 2.35, 0.42, 0.44, 0.16),
+  const previousShape = trend.map(
+    (point, index) =>
+      DEMO_PREVIOUS_SERIES.get(dateKeyToDay(point.date) - length) ?? 1,
   );
   const average = (values: number[]): number =>
     values.reduce((sum, value) => sum + value, 0) / values.length;
-  const currentAvg = average(currentShape);
-  const previousAvg = average(previousShape);
+  const currentAvg = average(currentShape) || 1;
+  const previousAvg = average(previousShape) || 1;
   const currentBases = new Map<AnalyticsMetricKey, number>();
   const previousBases = new Map<AnalyticsMetricKey, number>();
   TREND_METRIC_KEYS.forEach((key) => {

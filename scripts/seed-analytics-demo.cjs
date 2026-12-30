@@ -2,7 +2,12 @@ const postgres = require('postgres');
 
 // 本地流量看板示例数据：为最近 28 天生成多组波形的示例访客与事件，其中「昨天」为明显波峰。
 // 可重复执行：每次先清理窗口内的 is_demo 数据再重建，不影响真实访问事件。
-const DATABASE_URL = process.env.SUDA_DATABASE_URL || 'postgres://postgres@127.0.0.1:55432/golden_stalk';
+const DATABASE_URL =
+  process.env.DATABASE_URL ||
+  process.env.SUDA_DATABASE_URL ||
+  'postgres://postgres@127.0.0.1:55432/golden_stalk';
+// 可指定示例数据的最后一天（Asia/Shanghai，YYYY-MM-DD）；默认生成到当天
+const DEMO_END_DATE = process.env.DEMO_END_DATE || '';
 const sql = postgres(DATABASE_URL, { max: 1 });
 
 const SHANGHAI_OFFSET_MS = 8 * 60 * 60 * 1000;
@@ -73,7 +78,8 @@ const EVENT_COLUMNS = [
 
 async function main() {
   const now = new Date();
-  const todayKey = shanghaiDateKey(now.getTime());
+  const cutoffMs = DEMO_END_DATE ? atShanghai(DEMO_END_DATE, 23, 59).getTime() : now.getTime();
+  const todayKey = shanghaiDateKey(cutoffMs);
   const todayStart = atShanghai(todayKey, 0, 0).getTime();
   const windowStart = new Date(todayStart - (WINDOW_DAYS - 1) * DAY_MS).getTime();
   const yesterdayKey = shanghaiDateKey(todayStart - DAY_MS);
@@ -113,7 +119,7 @@ async function main() {
       const browser = pick(BROWSERS);
       const os = device === 'desktop' ? pick(['Windows', 'macOS']) : pick(['iOS', 'Android']);
       const dayStartMs = atShanghai(dateKey, 8, 0).getTime();
-      const dayEndMs = Math.min(atShanghai(dateKey, 22, 30).getTime(), now.getTime() - 5 * 60 * 1000);
+      const dayEndMs = Math.min(atShanghai(dateKey, 22, 30).getTime(), cutoffMs - 5 * 60 * 1000);
       if (dayEndMs <= dayStartMs) continue;
       const firstSeenMs = dayStartMs + Math.floor(rand() * (dayEndMs - dayStartMs));
       const pageCount = randInt(1, 4);
@@ -169,7 +175,7 @@ async function main() {
       const country = pick(COUNTRIES);
       const device = pick(DEVICES);
       const occurredAt = atShanghai(dateKey, randInt(9, 21), randInt(0, 59));
-      if (occurredAt.getTime() >= now.getTime()) continue;
+      if (occurredAt.getTime() >= cutoffMs) continue;
       const totalEvents = randInt(1, 3);
       for (let e = 0; e < totalEvents; e += 1) {
         const page = pick(PAGE_POOL);
@@ -193,7 +199,7 @@ async function main() {
     for (const id of dayVisitorIds) knownVisitorIds.push(id);
   }
 
-  const filteredEvents = eventRows.filter((row) => new Date(row.occurred_at).getTime() <= now.getTime());
+  const filteredEvents = eventRows.filter((row) => new Date(row.occurred_at).getTime() <= cutoffMs);
   const filteredVisitorIds = new Set(filteredEvents.map((row) => row.visitor_id));
   const filteredVisitors = visitorRows.filter((row) => filteredVisitorIds.has(row.visitor_id));
 
