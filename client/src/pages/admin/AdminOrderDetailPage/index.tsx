@@ -26,6 +26,7 @@ import OrderActionPanel from '@/components/admin/OrderActionPanel';
 import { useAdminOrder } from '@/hooks/use-admin';
 import { getAdminToken } from '@/lib/admin-auth';
 import { getApiErrorMessage } from '@/lib/api-error';
+import { displayOrderNumber } from '@/lib/order-display';
 import { resolveImageUrl } from '@/lib/local-images';
 import { cn } from '@/lib/utils';
 import {
@@ -35,7 +36,6 @@ import {
   type OrderDetail,
 } from '@shared/api.interface';
 import AdminErrorState from '../components/AdminErrorState';
-import DemoTag from '../components/DemoTag';
 import PaymentStatusBadge from '../components/PaymentStatusBadge';
 
 function isNotFoundError(error: unknown): boolean {
@@ -173,9 +173,8 @@ const AdminOrderDetailPage: React.FC = () => {
           <div className="min-w-0 space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="tnum text-xl font-medium leading-none text-foreground">
-                {order.orderNumber}
+                {displayOrderNumber(order.orderNumber)}
               </h1>
-              {order.isDemo ? <DemoTag /> : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <OrderStatusBadge status={order.status} locale="zh" />

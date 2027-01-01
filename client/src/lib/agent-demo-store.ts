@@ -339,6 +339,33 @@ const consumeNextPresetPost = (): PresetPost => {
   return preset;
 };
 
+const PRESET_KEYWORDS: Record<string, string[]> = {
+  'preset-parrot': ['鹦鹉', 'parrot'],
+  'preset-rooster': ['公鸡', '乔迁', '开业', 'rooster'],
+  'preset-deer': ['鹿', 'deer'],
+  'preset-horse': ['奔马', '马', 'horse'],
+};
+
+const CJK_PATTERN = /[\u3400-\u9fff]/;
+
+/**
+ * Demo tasks are shown and drafted in English. Pick the preset the Chinese
+ * input is about first, otherwise fall back to the rotating preset.
+ */
+const pickPresetForInput = (input: { name: string; audience: string; brief: string }): PresetPost => {
+  const haystack = `${input.name} ${input.audience} ${input.brief}`.toLowerCase();
+  const matched = PRESET_POSTS.find((post) =>
+    (PRESET_KEYWORDS[post.id] ?? []).some((keyword) => haystack.includes(keyword)),
+  );
+  return matched ?? consumeNextPresetPost();
+};
+
+/** Chinese input is localized to the preset's English copy for the task list. */
+const localizeToEnglish = (value: string, fallback: string): string => {
+  const trimmed = value.trim();
+  return CJK_PATTERN.test(trimmed) ? fallback : trimmed;
+};
+
 const FALLBACK_TEMPLATE: DraftTemplate = {
   title: 'Wheat-Straw Art: Eastern Aesthetics from the Field',
   body:
@@ -685,16 +712,16 @@ export const createTask = (input: {
   brief: string;
 }): string => {
   const id = `task-${Date.now()}`;
-  const preset = consumeNextPresetPost();
+  const preset = pickPresetForInput(input);
   const style =
     input.platform === '小红书' ? input.style?.trim() || '默认' : input.style?.trim() || undefined;
   const task: AgentTask = {
     id,
-    name: input.name.trim(),
+    name: localizeToEnglish(input.name, preset.name),
     platform: input.platform,
     style,
-    audience: input.audience.trim(),
-    brief: input.brief.trim(),
+    audience: localizeToEnglish(input.audience, preset.audience),
+    brief: localizeToEnglish(input.brief, preset.brief),
     status: 'queued',
     progress: 0,
     stages: pendingStages(),

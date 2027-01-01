@@ -24,7 +24,7 @@ import {
 } from '@shared/api.interface';
 import AdminErrorState from '../components/AdminErrorState';
 import AdminPageHeader from '../components/AdminPageHeader';
-import DemoTag from '../components/DemoTag';
+import { displayOrderNumber } from '@/lib/order-display';
 
 const recentOrderColumns: TableColumnsType<AdminOrderSummary> = [
   {
@@ -38,9 +38,8 @@ const recentOrderColumns: TableColumnsType<AdminOrderSummary> = [
           to={`/admin/orders/${record.orderNumber}`}
           className="tnum whitespace-nowrap text-[13px] font-medium text-primary underline-offset-4 hover:underline"
         >
-          {record.orderNumber}
+          {displayOrderNumber(record.orderNumber)}
         </Link>
-        {record.isDemo ? <DemoTag /> : null}
       </div>
     ),
   },

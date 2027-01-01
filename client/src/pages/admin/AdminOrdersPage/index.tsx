@@ -18,6 +18,7 @@ import { useAdminOrders } from '@/hooks/use-admin';
 import type { AdminOrderListParams } from '@/api/admin';
 import { getAdminToken } from '@/lib/admin-auth';
 import { getApiErrorMessage } from '@/lib/api-error';
+import { displayOrderNumber } from '@/lib/order-display';
 import { cn } from '@/lib/utils';
 import {
   FULFILLMENT_STATUS_LABELS_ZH,
@@ -29,7 +30,6 @@ import {
 } from '@shared/api.interface';
 import AdminErrorState from '../components/AdminErrorState';
 import AdminPageHeader from '../components/AdminPageHeader';
-import DemoTag from '../components/DemoTag';
 import PaymentStatusBadge from '../components/PaymentStatusBadge';
 
 type StatusFilter = OrderStatus | 'all';
@@ -60,9 +60,8 @@ const orderColumns: TableColumnsType<AdminOrderSummary> = [
           to={`/admin/orders/${record.orderNumber}`}
           className="tnum text-[13px] font-medium text-primary underline-offset-4 hover:underline"
         >
-          {record.orderNumber}
+          {displayOrderNumber(record.orderNumber)}
         </Link>
-        {record.isDemo ? <DemoTag /> : null}
       </div>
     ),
   },
